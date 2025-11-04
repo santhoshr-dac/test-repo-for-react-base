@@ -1,0 +1,72 @@
+{
+  "name": "react-feature-scaffold",
+  "description": "Generation rules for a medium-complexity React + TypeScript app using Vite, Tailwind, shadcn/ui, React Query, Zustand, Zod, Axios, and RHF.",
+  "stack": {
+    "framework": "React 18+",
+    "tooling": "Vite",
+    "language": "TypeScript",
+    "router": "React Router v6+",
+    "serverState": "React Query (TanStack Query)",
+    "uiState": "Zustand",
+    "forms": "React Hook Form",
+    "validation": "Zod",
+    "http": "Axios",
+    "uiLibrary": "shadcn/ui (Tailwind + Radix primitives)",
+    "styling": "Tailwind CSS",
+    "primaryColor": "#006973"
+  },
+  "structure": {
+    "root": "src/",
+    "folders": [
+      "app/ (App.tsx, routes.tsx, providers/, layout/)",
+      "features/ (feature folders: each has components/, pages/, hooks/, api/, types.ts, schemas.ts, index.ts)",
+      "shared/ (components/, hooks/, lib/, store/, utils/, constants/)",
+      "components/ui/ (shadcn generated components: Button, Input, Card, Dialog, Navbar)",
+      "styles/ (global.css, tailwind.css, tailwind.config.ts)",
+      "assets/ (images, svgs)"
+    ]
+  },
+  "generation_requirements": {
+    "must_generate": [
+      "full folder tree (expanded)",
+      "tailwind.config.ts snippet with primary color",
+      "src/shared/lib/apiClient.ts (axios instance)",
+      "AuthProvider stub in app/providers/",
+      "QueryClient wiring in main.tsx",
+      "example feature stubs for auth, dashboard, reports, manage, landing",
+      "shadcn/ui component stubs in src/components/ui/",
+      "Zustand store stub in src/shared/store/uiStore.ts",
+      "RHF + Zod integration example in features/auth/schemas.ts and LoginPage.tsx",
+      "ESLint + Prettier config placeholders",
+      ".env.example with VITE_API_BASE_URL"
+    ],
+    "should_not_generate": [
+      "full implementations beyond minimal stubs",
+      "large third-party theme overrides",
+      "server code (only client-side scaffold)"
+    ]
+  },
+  "naming_conventions": {
+    "components": "PascalCase.tsx",
+    "hooks": "useCamelCase.ts",
+    "files_folders": "kebab-case",
+    "types_schemas": "types.ts, schemas.ts"
+  },
+  "general_guidelines": [
+    "Keep components lean and focused on rendering.",
+    "Move logic to custom hooks colocated with the feature.",
+    "Prefer clarity over cleverness and avoid premature abstraction.",
+    "Co-locate related files (component, hook, schema, test) per feature.",
+    "Use React Query for server state and Zustand for UI/ephemeral state.",
+    "Use Tailwind for styling and define tokens in tailwind.config.ts.",
+    "Validate inputs with Zod and integrate via @hookform/resolvers/zod.",
+    "Keep useEffect dependency arrays correct and split effects by concern.",
+    "Document key decisions with short README files inside feature folders."
+  ],
+  "output_format": {
+    "folder_tree": "text tree (rooted at src/)",
+    "stubs": "minimal .tsx/.ts files with one-line comments describing functionality",
+    "config_snippets": "include tailwind.config.ts color snippet and apiClient.ts content"
+  },
+  "notes_for_assistant": "Generate TypeScript-first scaffolding, keep examples minimal and replaceable, ensure routes are lazy-load ready, wire QueryClientProvider and AuthProvider in entrypoint. Avoid opinionated architecture beyond these rules; do not create unnecessary global CSS per component when using Tailwind."
+}
