@@ -1,6 +1,7 @@
 import { lazy } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { MainLayout, ProtectedRoute } from './layout'
+import { useAuth } from './providers'
 
 // Lazy load pages for code splitting
 const LandingPage = lazy(() => import('@/features/landing/pages/LandingPage'))
@@ -8,6 +9,12 @@ const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'))
 const RegisterPage = lazy(() => import('@/features/auth/pages/RegisterPage'))
 const DashboardPage = lazy(() => import('@/features/dashboard/pages/DashboardPage'))
 const ManagePage = lazy(() => import('@/features/todos/pages/ManagePage'))
+
+// Home route component that redirects based on auth
+function HomePage() {
+  const { isAuthenticated } = useAuth()
+  return isAuthenticated ? <Navigate to="/dashboard" replace /> : <LandingPage />
+}
 
 // Router configuration
 export const router = createBrowserRouter([
@@ -17,7 +24,7 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <LandingPage />,
+        element: <HomePage />,
       },
       {
         path: 'login',

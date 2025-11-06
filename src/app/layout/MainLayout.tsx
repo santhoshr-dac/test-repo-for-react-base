@@ -1,7 +1,6 @@
 import { Outlet } from 'react-router-dom'
-import { PerseNavbar } from '@/shared/components'
+import { PerseNavbar, PerseSidebar } from '@/shared/components'
 import { SidebarProvider, SidebarInset } from '@/components/ui'
-import { PerseSidebar } from '@/shared/components/PerseSidebar'
 import { useAuth } from '@/app/providers'
 
 // Main layout wrapper with navbar
@@ -19,6 +18,9 @@ export function MainLayout() {
           <main className="flex-1 overflow-auto p-4">
             <Outlet />
           </main>
+          <footer>
+            {/* Footer goes here */}
+          </footer>
         </div>
       </SidebarInset>
     </SidebarProvider>
