@@ -29,7 +29,7 @@ const items = [
 export function PerseSidebar() {
   return (
     <>
-      <Sidebar variant='sidebar'>
+      <Sidebar variant='sidebar' collapsible='icon'>
         {/* <SidebarHeader>
             <div className="px-4 py-3 text-lg font-semibold">Perse</div>
         </SidebarHeader> */}
