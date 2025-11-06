@@ -22,7 +22,8 @@ export function PerseNavbar() {
               <img 
                 src={logoUrl} 
                 alt="Logo" 
-                className="h-auto w-auto"
+                className="h-auto w-auto cursor-pointer"
+                onClick={() => navigate('/')}
               />
             )}
           </div>

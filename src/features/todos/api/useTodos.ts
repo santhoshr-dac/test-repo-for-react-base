@@ -41,8 +41,12 @@ export const useUpdateTodo = () => {
       const response = await apiClient.patch<Todo>(`/todos/${id}`, data)
       return response.data
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['todos'] })
+    onSuccess: (updatedTodo) => {
+      // Optimistically update the cache instead of refetching
+      queryClient.setQueryData<Todo[]>(['todos'], (old) => {
+        if (!old) return old
+        return old.map(todo => todo.id === updatedTodo.id ? { ...todo, ...updatedTodo } : todo)
+      })
       queryClient.invalidateQueries({ queryKey: ['todos-stats'] })
     },
   })
@@ -55,9 +59,14 @@ export const useDeleteTodo = () => {
   return useMutation({
     mutationFn: async (id: number) => {
       await apiClient.delete(`/todos/${id}`)
+      return id
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['todos'] })
+    onSuccess: (deletedId) => {
+      // Optimistically update the cache instead of refetching
+      queryClient.setQueryData<Todo[]>(['todos'], (old) => {
+        if (!old) return old
+        return old.filter(todo => todo.id !== deletedId)
+      })
       queryClient.invalidateQueries({ queryKey: ['todos-stats'] })
     },
   })

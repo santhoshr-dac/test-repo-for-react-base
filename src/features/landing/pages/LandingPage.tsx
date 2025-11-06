@@ -9,7 +9,7 @@ export default function LandingPage() {
       {/* Hero Section */}
       <section className="bg-white py-20 px-6">
         <div className="container mx-auto text-center">
-          <h1 className="text-5xl font-bold mb-6">Welcome to Todo App</h1>
+          <h1 className="text-5xl font-bold mb-6 text-primary">Welcome to Todo App</h1>
           <p className="text-xl mb-8 max-w-2xl mx-auto">
             Manage your tasks efficiently with our intuitive todo application. Stay organized and productive.
           </p>
