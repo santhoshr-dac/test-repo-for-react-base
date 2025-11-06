@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
+  Checkbox,
 } from '@/components/ui'
 import { useCreateTodo, useUpdateTodo } from '../api'
 import { todoSchema, type TodoFormData } from '../schemas'
@@ -30,6 +31,7 @@ export function TodoFormDialog({ open, onOpenChange, editingTodo, onSuccess }: T
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
+    watch,
   } = useForm<TodoFormData>({
     resolver: zodResolver(todoSchema),
     defaultValues: {
@@ -78,11 +80,14 @@ export function TodoFormDialog({ open, onOpenChange, editingTodo, onSuccess }: T
             {errors.title && <p className="text-sm text-red-600 mt-1">{errors.title.message}</p>}
           </div>
           <div className="flex items-center space-x-2">
-            <input
+            <Checkbox
               id="completed"
-              type="checkbox"
-              {...register('completed')}
-              className="rounded border-gray-300"
+              checked={watch('completed')}
+              onCheckedChange={(value: boolean) => {
+                register('completed').onChange({
+                  target: { name: 'completed', value },
+                })
+              }}
             />
             <label htmlFor="completed" className="text-sm font-medium">
               Mark as completed
