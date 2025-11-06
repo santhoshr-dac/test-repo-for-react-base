@@ -13,10 +13,10 @@ export function PerseNavbar() {
   }
 
   return (
-    <nav className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
-      <div className="mx-auto px-6">
-        <div className="flex justify-between items-center h-16">
-          <div className="flex items-center">
+    <nav className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm h-16 flex items-center">
+      <div className="mx-auto px-4 w-full">
+        <div className="flex justify-between items-center h-full">
+          <div className="flex items-center gap-2">
             {logoUrl && (
               <img 
                 src={logoUrl} 
@@ -27,7 +27,7 @@ export function PerseNavbar() {
           </div>
           {user && (
             <div className="flex items-center gap-4">
-              <span className="text-sm text-gray-700">{user.name}</span>
+              <span className="text-sm text-gray-700 hidden sm:inline">{user.name}</span>
               <Button onClick={handleLogout} variant="outline" size="sm">
                 Logout
               </Button>

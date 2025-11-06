@@ -10,6 +10,12 @@ import {
   DialogTitle,
   DialogFooter,
   Checkbox,
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
 } from '@/components/ui'
 import { useCreateTodo, useUpdateTodo } from '../api'
 import { todoSchema, type TodoFormData } from '../schemas'
@@ -26,13 +32,7 @@ export function TodoFormDialog({ open, onOpenChange, editingTodo, onSuccess }: T
   const createTodo = useCreateTodo()
   const updateTodo = useUpdateTodo()
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors, isSubmitting },
-    watch,
-  } = useForm<TodoFormData>({
+  const form = useForm<TodoFormData>({
     resolver: zodResolver(todoSchema),
     defaultValues: {
       title: '',
@@ -43,11 +43,11 @@ export function TodoFormDialog({ open, onOpenChange, editingTodo, onSuccess }: T
   // Reset form when editingTodo changes
   useEffect(() => {
     if (editingTodo) {
-      reset({ title: editingTodo.title, completed: editingTodo.completed })
+      form.reset({ title: editingTodo.title, completed: editingTodo.completed })
     } else {
-      reset({ title: '', completed: false })
+      form.reset({ title: '', completed: false })
     }
-  }, [editingTodo, reset])
+  }, [editingTodo, form])
 
   const onSubmit = async (data: TodoFormData) => {
     try {
@@ -71,37 +71,48 @@ export function TodoFormDialog({ open, onOpenChange, editingTodo, onSuccess }: T
         <DialogHeader>
           <DialogTitle>{editingTodo ? 'Edit Todo' : 'Create New Todo'}</DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div>
-            <label htmlFor="title" className="block text-sm font-medium mb-1">
-              Title
-            </label>
-            <Input id="title" {...register('title')} placeholder="Enter todo title" />
-            {errors.title && <p className="text-sm text-red-600 mt-1">{errors.title.message}</p>}
-          </div>
-          <div className="flex items-center space-x-2">
-            <Checkbox
-              id="completed"
-              checked={watch('completed')}
-              onCheckedChange={(value: boolean) => {
-                register('completed').onChange({
-                  target: { name: 'completed', value },
-                })
-              }}
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="title"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Title</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Enter todo title" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
             />
-            <label htmlFor="completed" className="text-sm font-medium">
-              Mark as completed
-            </label>
-          </div>
-          <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? 'Saving...' : editingTodo ? 'Update' : 'Create'}
-            </Button>
-          </DialogFooter>
-        </form>
+            <FormField
+              control={form.control}
+              name="completed"
+              render={({ field }) => (
+                <FormItem className="flex flex-row items-center space-x-2 space-y-0">
+                  <FormControl>
+                    <Checkbox
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  </FormControl>
+                  <FormLabel className="font-medium cursor-pointer">
+                    Mark as completed
+                  </FormLabel>
+                </FormItem>
+              )}
+            />
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={form.formState.isSubmitting}>
+                {form.formState.isSubmitting ? 'Saving...' : editingTodo ? 'Update' : 'Create'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
       </DialogContent>
     </Dialog>
   )
