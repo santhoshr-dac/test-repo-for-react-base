@@ -42,11 +42,12 @@ export function PerseSidebar() {
                   <SidebarMenuItem key={item.title}>
                     <NavLink to={item.url}>
                       {({ isActive }) => (
-                        <SidebarMenuButton asChild isActive={isActive}>
-                          <span>
-                            <item.icon />
-                            <span>{item.title}</span>
-                          </span>
+                        <SidebarMenuButton 
+                          render={<a href={item.url} />}
+                          isActive={isActive}
+                        >
+                          <item.icon />
+                          <span>{item.title}</span>
                         </SidebarMenuButton>
                       )}
                     </NavLink>
