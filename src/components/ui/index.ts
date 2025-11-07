@@ -94,3 +94,13 @@ export {
   TooltipProvider,
   TooltipPositioner,
 } from './tooltip'
+export {
+  Table,
+  TableHeader,
+  TableBody,
+  TableFooter,
+  TableHead,
+  TableRow,
+  TableCell,
+  TableCaption,
+} from './table'

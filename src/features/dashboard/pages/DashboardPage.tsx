@@ -19,7 +19,7 @@ export default function DashboardPage() {
         <div>Loading stats...</div>
       ) : (
         <div className="grid md:grid-cols-3 gap-6 mb-8">
-          <Card>
+          <Card className="shadow-sm">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium">Total Tasks</CardTitle>
               <ListTodo className="h-4 w-4 text-muted-foreground" />
