@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Card, CardContent, Button, Checkbox, Input } from '@/components/ui'
 import {
   Table,
@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/pagination'
 import { useTodos, useUpdateTodo, useDeleteTodo } from '../api'
 import type { Todo } from '../types'
-import { Plus, Pencil, Trash2, Search } from 'lucide-react'
+import { Plus, Pencil, Trash2, Search, GripVertical } from 'lucide-react'
 import { TodoFormDialog } from '../components/TodoFormDialog'
 import {
   useReactTable,
@@ -31,7 +31,69 @@ import {
   flexRender,
   SortingState,
   ColumnFiltersState,
+  Row,
 } from '@tanstack/react-table'
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core'
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
+
+// DraggableRow component for sortable table rows
+interface DraggableRowProps {
+  row: Row<Todo>
+  children: React.ReactNode
+}
+
+function DraggableRow({ row, children }: DraggableRowProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: row.original.id })
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  }
+
+  return (
+    <TableRow
+      ref={setNodeRef}
+      style={style}
+      data-state={row.getIsSelected() && 'selected'}
+      className={isDragging ? 'relative z-50' : ''}
+    >
+      <TableCell className="w-12">
+        <button
+          className="cursor-grab active:cursor-grabbing p-1 hover:bg-muted rounded"
+          {...attributes}
+          {...listeners}
+        >
+          <GripVertical className="h-4 w-4 text-muted-foreground" />
+        </button>
+      </TableCell>
+      {children}
+    </TableRow>
+  )
+}
 
 // Manage page with todo CRUD operations using TanStack Table
 export default function ManagePage() {
@@ -43,6 +105,7 @@ export default function ManagePage() {
   const [editingTodo, setEditingTodo] = useState<Todo | null>(null)
   const [sorting, setSorting] = useState<SortingState>([])
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
+  const [orderedTodos, setOrderedTodos] = useState<Todo[]>([])
 
   const handleEdit = (todo: Todo) => {
     setEditingTodo(todo)
@@ -72,7 +135,56 @@ export default function ManagePage() {
     setIsDialogOpen(true)
   }
 
+  // Initialize ordered todos when data loads
+  useEffect(() => {
+    if (todos.length > 0 && orderedTodos.length === 0) {
+      setOrderedTodos(todos)
+    }
+  }, [todos, orderedTodos.length])
+
+  // Update ordered todos when todos change
+  useEffect(() => {
+    if (todos.length > 0 && orderedTodos.length > 0) {
+      // Preserve order for existing todos, add new ones at the end
+      setOrderedTodos(current => {
+        const existingIds = new Set(current.map(t => t.id))
+        const newTodos = todos.filter(t => !existingIds.has(t.id))
+        
+        // Remove deleted todos and add new ones
+        const currentIds = new Set(todos.map(t => t.id))
+        const filtered = current.filter(t => currentIds.has(t.id))
+        
+        return newTodos.length > 0 ? [...filtered, ...newTodos] : filtered
+      })
+    }
+  }, [todos, orderedTodos.length])
+
+  // Drag and drop sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  )
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event
+
+    if (over && active.id !== over.id) {
+      setOrderedTodos((items) => {
+        const oldIndex = items.findIndex((item) => item.id === active.id)
+        const newIndex = items.findIndex((item) => item.id === over.id)
+        return arrayMove(items, oldIndex, newIndex)
+      })
+    }
+  }
+
   const columns: ColumnDef<Todo>[] = [
+    {
+      id: 'drag-handle',
+      header: '',
+      cell: () => null, // Rendered in DraggableRow
+    },
     {
       accessorKey: 'id',
       header: 'ID',
@@ -123,7 +235,7 @@ export default function ManagePage() {
   ]
 
   const table = useReactTable({
-    data: todos,
+    data: orderedTodos.length > 0 ? orderedTodos : todos,
     columns,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -176,52 +288,65 @@ export default function ManagePage() {
               </div>
             </div>
             <div className="rounded-md border">
-              <Table>
-                <TableHeader>
-                  {table.getHeaderGroups().map((headerGroup) => (
-                    <TableRow key={headerGroup.id}>
-                      {headerGroup.headers.map((header) => (
-                        <TableHead key={header.id}>
-                          {header.isPlaceholder
-                            ? null
-                            : flexRender(
-                                header.column.columnDef.header,
-                                header.getContext()
-                              )}
-                        </TableHead>
-                      ))}
-                    </TableRow>
-                  ))}
-                </TableHeader>
-                <TableBody>
-                  {table.getRowModel().rows?.length ? (
-                    table.getRowModel().rows.map((row) => (
-                      <TableRow
-                        key={row.id}
-                        data-state={row.getIsSelected() && 'selected'}
-                      >
-                        {row.getVisibleCells().map((cell) => (
-                          <TableCell key={cell.id}>
-                            {flexRender(
-                              cell.column.columnDef.cell,
-                              cell.getContext()
-                            )}
-                          </TableCell>
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+                modifiers={[restrictToVerticalAxis]}
+              >
+                <Table>
+                  <TableHeader>
+                    {table.getHeaderGroups().map((headerGroup) => (
+                      <TableRow key={headerGroup.id}>
+                        {headerGroup.headers.map((header) => (
+                          <TableHead key={header.id}>
+                            {header.isPlaceholder
+                              ? null
+                              : flexRender(
+                                  header.column.columnDef.header,
+                                  header.getContext()
+                                )}
+                          </TableHead>
                         ))}
                       </TableRow>
-                    ))
-                  ) : (
-                    <TableRow>
-                      <TableCell
-                        colSpan={columns.length}
-                        className="h-24 text-center"
-                      >
-                        No results.
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
+                    ))}
+                  </TableHeader>
+                  <TableBody>
+                    <SortableContext
+                      items={table.getRowModel().rows.map((row) => row.original.id)}
+                      strategy={verticalListSortingStrategy}
+                    >
+                      {table.getRowModel().rows?.length ? (
+                        table.getRowModel().rows.map((row) => (
+                          <DraggableRow key={row.original.id} row={row}>
+                            {row.getVisibleCells().map((cell) => {
+                              // Skip the drag handle cell as it's rendered in DraggableRow
+                              if (cell.column.id === 'drag-handle') return null
+                              return (
+                                <TableCell key={cell.id}>
+                                  {flexRender(
+                                    cell.column.columnDef.cell,
+                                    cell.getContext()
+                                  )}
+                                </TableCell>
+                              )
+                            })}
+                          </DraggableRow>
+                        ))
+                      ) : (
+                        <TableRow>
+                          <TableCell
+                            colSpan={columns.length}
+                            className="h-24 text-center"
+                          >
+                            No results.
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </SortableContext>
+                  </TableBody>
+                </Table>
+              </DndContext>
             </div>
             <Pagination className="mt-4">
               <PaginationContent>

@@ -1,4 +1,4 @@
-import { Calendar, Home, Inbox, Search, Settings } from 'lucide-react'
+import { Home, Settings, Landmark } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 
 import {
@@ -7,9 +7,11 @@ import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
+  SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarTrigger,
 } from '@/components/ui/sidebar'
 
 // Menu items.
@@ -30,9 +32,15 @@ export function PerseSidebar() {
   return (
     <>
       <Sidebar variant='sidebar' collapsible='icon'>
-        {/* <SidebarHeader>
-            <div className="px-4 py-3 text-lg font-semibold">Perse</div>
-        </SidebarHeader> */}
+        <SidebarHeader>
+          <div className="flex items-center justify-between py-3">
+            <div className="flex items-center gap-2">
+              {/* <Landmark className="h-5 w-5" /> */}
+              <span className="text-lg font-semibold group-data-[collapsible=icon]:hidden">Perse</span>
+            </div>
+            <SidebarTrigger className="group-data-[collapsible=icon]:rotate-180" />
+          </div>
+        </SidebarHeader>
         <SidebarContent>
           <SidebarGroup>
             <SidebarGroupLabel>Pages</SidebarGroupLabel>
@@ -43,7 +51,6 @@ export function PerseSidebar() {
                     <NavLink to={item.url}>
                       {({ isActive }) => (
                         <SidebarMenuButton 
-                          render={<a href={item.url} />}
                           isActive={isActive}
                         >
                           <item.icon />
