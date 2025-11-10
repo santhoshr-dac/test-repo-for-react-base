@@ -1,7 +1,7 @@
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui'
 import { useAuth } from '@/app/providers'
 import { useTodosStats } from '../api'
-import { CheckCircle, ListTodo, Clock } from 'lucide-react'
+import { StatsCard } from '../components'
 
 // Dashboard page with stats overview
 export default function DashboardPage() {
@@ -23,39 +23,50 @@ export default function DashboardPage() {
         <div>Loading stats...</div>
       ) : (
         <div className="grid md:grid-cols-3 gap-6 mb-8">
-          <Card className="shadow-sm">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Total Tasks</CardTitle>
-              <ListTodo className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{stats?.total || 0}</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Completed</CardTitle>
-              <CheckCircle className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-green-600">{stats?.completed || 0}</div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">Pending</CardTitle>
-              <Clock className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-orange-600">{stats?.pending || 0}</div>
-            </CardContent>
-          </Card>
+          <StatsCard 
+            title="Total Tasks" 
+            value={stats?.total || 0}
+            trend={{ value: '+12.5%', direction: 'up' }}
+          >
+            <div className="line-clamp-1 flex gap-2 font-medium">
+              Trending up this month
+            </div>
+            <div className="text-muted-foreground">
+              Tasks for the last 6 months
+            </div>
+          </StatsCard>
+          
+          <StatsCard 
+            title="Completed" 
+            value={stats?.completed || 0}
+            valueClassName="text-green-600"
+            trend={{ value: '+8.2%', direction: 'up' }}
+          >
+            <div className="line-clamp-1 flex gap-2 font-medium">
+              Great progress
+            </div>
+            <div className="text-muted-foreground">
+              Completed tasks this month
+            </div>
+          </StatsCard>
+          
+          <StatsCard 
+            title="Pending" 
+            value={stats?.pending || 0}
+            valueClassName="text-orange-600"
+            trend={{ value: '-5.1%', direction: 'down' }}
+          >
+            <div className="line-clamp-1 flex gap-2 font-medium">
+              Trending down
+            </div>
+            <div className="text-muted-foreground">
+              Remaining tasks to complete
+            </div>
+          </StatsCard>
         </div>
       )}
 
-      <Card>
+      <Card className="shadow-subtle">
         <CardHeader>
           <CardTitle>Quick Overview</CardTitle>
         </CardHeader>
