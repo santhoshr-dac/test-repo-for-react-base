@@ -11,8 +11,12 @@ export default function DashboardPage() {
   return (
     <div className="container mx-auto px-6 py-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold">Dashboard</h1>
-        <p className="text-gray-600 mt-2">Welcome back, {user?.name}!</p>
+          <h2 className="text-2xl font-semibold tracking-tight">
+             Dashboard
+            </h2>
+            <p className="text-muted-foreground">
+              Welcome back, {user?.name}!
+            </p>
       </div>
 
       {isLoading ? (
