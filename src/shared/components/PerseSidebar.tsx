@@ -50,7 +50,7 @@ export function PerseSidebar() {
                   <SidebarMenuItem key={item.title}>
                     <NavLink to={item.url}>
                       {({ isActive }) => (
-                        <SidebarMenuButton 
+                        <SidebarMenuButton
                           isActive={isActive}
                         >
                           <item.icon />
