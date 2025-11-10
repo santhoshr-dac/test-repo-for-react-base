@@ -39,13 +39,15 @@ export const useUpdateTodo = () => {
   return useMutation({
     mutationFn: async ({ id, data }: { id: number; data: UpdateTodoDto }) => {
       const response = await apiClient.patch<Todo>(`/todos/${id}`, data)
-      return response.data
+      return { id, data: response.data }
     },
-    onSuccess: (updatedTodo) => {
-      // Optimistically update the cache instead of refetching
+    onSuccess: ({ id, data: responseData }) => {
+      // Optimistically update the cache with the data we sent
       queryClient.setQueryData<Todo[]>(['todos'], (old) => {
         if (!old) return old
-        return old.map(todo => todo.id === updatedTodo.id ? { ...todo, ...updatedTodo } : todo)
+        return old.map(todo => 
+          todo.id === id ? { ...todo, ...responseData } : todo
+        )
       })
       queryClient.invalidateQueries({ queryKey: ['todos-stats'] })
     },

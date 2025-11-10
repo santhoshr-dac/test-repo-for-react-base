@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/table'
 import { useTodos, useUpdateTodo, useDeleteTodo } from '../api'
 import type { Todo } from '../types'
-import { Plus, Pencil, Trash2, Search, GripVertical } from 'lucide-react'
+import { Plus, Pencil, Trash2, Search, GripVertical, Check, X } from 'lucide-react'
 import { TodoFormDialog } from '../components/TodoFormDialog'
 import { PersePagination } from '@/shared/components'
 import { useConfirmDialog } from '@/shared/hooks'
@@ -100,6 +100,7 @@ export default function ManagePage() {
   const [sorting, setSorting] = useState<SortingState>([])
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
   const [orderedTodos, setOrderedTodos] = useState<Todo[]>([])
+  const [rowSelection, setRowSelection] = useState({})
 
   const handleEdit = (todo: Todo) => {
     setEditingTodo(todo)
@@ -147,16 +148,18 @@ export default function ManagePage() {
   // Update ordered todos when todos change
   useEffect(() => {
     if (todos.length > 0 && orderedTodos.length > 0) {
-      // Preserve order for existing todos, add new ones at the end
+      // Preserve order, update existing todos, add new ones, and remove deleted ones
       setOrderedTodos(current => {
+        const todosMap = new Map(todos.map(t => [t.id, t]))
         const existingIds = new Set(current.map(t => t.id))
         const newTodos = todos.filter(t => !existingIds.has(t.id))
         
-        // Remove deleted todos and add new ones
-        const currentIds = new Set(todos.map(t => t.id))
-        const filtered = current.filter(t => currentIds.has(t.id))
+        // Update existing todos with latest data and filter out deleted ones
+        const updated = current
+          .filter(t => todosMap.has(t.id))
+          .map(t => todosMap.get(t.id)!)
         
-        return newTodos.length > 0 ? [...filtered, ...newTodos] : filtered
+        return newTodos.length > 0 ? [...updated, ...newTodos] : updated
       })
     }
   }, [todos, orderedTodos.length])
@@ -188,35 +191,69 @@ export default function ManagePage() {
       cell: () => null, // Rendered in DraggableRow
     },
     {
+      id: 'select',
+      header: ({ table }) => (
+        <Checkbox
+          checked={table.getIsAllPageRowsSelected()}
+          onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+          aria-label="Select all"
+        />
+      ),
+      cell: ({ row }) => (
+        <Checkbox
+          checked={row.getIsSelected()}
+          onCheckedChange={(value) => row.toggleSelected(!!value)}
+          aria-label="Select row"
+        />
+      ),
+      enableSorting: false,
+      enableHiding: false,
+    },
+    {
       accessorKey: 'id',
       header: 'ID',
       cell: ({ row }) => <div className="w-12">{row.getValue('id')}</div>,
     },
     {
-      accessorKey: 'completed',
-      header: 'Status',
-      cell: ({ row }) => (
-        <Checkbox
-          checked={row.getValue('completed')}
-          onCheckedChange={() => handleToggleComplete(row.original)}
-          aria-label="Toggle complete"
-        />
-      ),
-    },
-    {
       accessorKey: 'title',
       header: 'Title',
-      cell: ({ row }) => (
-        <div className={row.getValue('completed') ? 'line-through text-muted-foreground' : ''}>
-          {row.getValue('title')}
-        </div>
-      ),
+      cell: ({ row }) => <div>{row.getValue('title')}</div>,
+    },
+    {
+      accessorKey: 'completed',
+      header: 'Status',
+      cell: ({ row }) => {
+        const completed = row.getValue('completed') as boolean
+        return (
+          <span
+            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+              completed
+                ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300'
+                : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300'
+            }`}
+          >
+            {completed ? 'Completed' : 'Pending'}
+          </span>
+        )
+      },
     },
     {
       id: 'actions',
       header: 'Actions',
       cell: ({ row }) => (
         <div className="flex gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => handleToggleComplete(row.original)}
+            title={row.original.completed ? 'Mark as pending' : 'Mark as completed'}
+          >
+            {row.original.completed ? (
+              <X className="h-4 w-4" />
+            ) : (
+              <Check className="h-4 w-4" />
+            )}
+          </Button>
           <Button
             variant="ghost"
             size="sm"
@@ -245,9 +282,11 @@ export default function ManagePage() {
     getFilteredRowModel: getFilteredRowModel(),
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
+    onRowSelectionChange: setRowSelection,
     state: {
       sorting,
       columnFilters,
+      rowSelection,
     },
   })
 
