@@ -1,7 +1,6 @@
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui'
 import { useAuth } from '@/app/providers'
 import { useTodosStats } from '../api'
-import { StatsCard } from '../components'
+import { StatsCard, TasksChart } from '../components'
 
 // Dashboard page with stats overview
 export default function DashboardPage() {
@@ -66,32 +65,7 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <Card className="shadow-subtle">
-        <CardHeader>
-          <CardTitle>Quick Overview</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-gray-600 mb-4">
-            You have {stats?.pending || 0} pending tasks to complete. Keep up the great work!
-          </p>
-          <div className="space-y-2">
-            <div className="flex justify-between items-center">
-              <span className="text-sm">Completion Rate</span>
-              <span className="text-sm font-medium">
-                {stats?.total ? Math.round((stats.completed / stats.total) * 100) : 0}%
-              </span>
-            </div>
-            <div className="w-full bg-gray-200 rounded-full h-2">
-              <div
-                className="bg-primary h-2 rounded-full"
-                style={{
-                  width: `${stats?.total ? (stats.completed / stats.total) * 100 : 0}%`,
-                }}
-              ></div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <TasksChart />
     </div>
   )
 }

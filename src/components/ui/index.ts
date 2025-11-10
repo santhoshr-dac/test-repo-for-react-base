@@ -4,6 +4,13 @@ export { Button, buttonVariants } from './button'
 export { Card, CardHeader, CardFooter, CardTitle, CardDescription, CardContent, CardAction } from './card'
 export { Checkbox } from './checkbox'
 export {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+  ChartLegend,
+  ChartLegendContent,
+} from './chart'
+export {
   Dialog,
   DialogClose,
   DialogContent,
