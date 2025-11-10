@@ -12,7 +12,7 @@ import { useTodos, useUpdateTodo, useDeleteTodo } from '../api'
 import type { Todo } from '../types'
 import { Plus, Pencil, Trash2, Search, GripVertical, Check, X } from 'lucide-react'
 import { TodoFormDialog } from '../components/TodoFormDialog'
-import { PersePagination } from '@/shared/components'
+import { PersePagination, FacetedFilter } from '@/shared/components'
 import { useConfirmDialog } from '@/shared/hooks'
 import {
   useReactTable,
@@ -236,6 +236,10 @@ export default function ManagePage() {
           </span>
         )
       },
+      filterFn: (row, id, value) => {
+        const completed = row.getValue(id) as boolean
+        return value.includes(String(completed))
+      },
     },
     {
       id: 'actions',
@@ -332,6 +336,16 @@ export default function ManagePage() {
                 className="pl-9"
               />
             </div>
+            {table.getColumn('completed') && (
+              <FacetedFilter
+                column={table.getColumn('completed')}
+                title="Status"
+                options={[
+                  { label: 'Completed', value: 'true' },
+                  { label: 'Pending', value: 'false' },
+                ]}
+              />
+            )}
           </div>
           <div className="rounded-md border">
             <DndContext

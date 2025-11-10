@@ -43,21 +43,20 @@ interface ButtonProps
   render?: useRender.RenderProp;
 }
 
-function Button({
-  className,
-  variant,
-  size,
-  render = <button />,
-  ...props
-}: ButtonProps) {
-  return useRender({
-    render,
-    props: {
-      "data-slot": "button",
-      className: cn(buttonVariants({ variant, size, className })),
-      ...props,
-    },
-  });
-}
+const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ className, variant, size, render = <button />, ...props }, ref) => {
+    return useRender({
+      render,
+      props: {
+        "data-slot": "button",
+        className: cn(buttonVariants({ variant, size, className })),
+        ref,
+        ...props,
+      },
+    });
+  }
+);
+
+Button.displayName = "Button";
 
 export { Button, buttonVariants, type ButtonProps };
