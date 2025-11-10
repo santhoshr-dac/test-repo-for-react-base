@@ -13,6 +13,7 @@ import type { Todo } from '../types'
 import { Plus, Pencil, Trash2, Search, GripVertical } from 'lucide-react'
 import { TodoFormDialog } from '../components/TodoFormDialog'
 import { PersePagination } from '@/shared/components'
+import { useConfirmDialog } from '@/shared/hooks'
 import {
   useReactTable,
   getCoreRowModel,
@@ -92,6 +93,7 @@ export default function ManagePage() {
   const { data: todos = [], isLoading } = useTodos()
   const updateTodo = useUpdateTodo()
   const deleteTodo = useDeleteTodo()
+  const { confirm } = useConfirmDialog()
 
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [editingTodo, setEditingTodo] = useState<Todo | null>(null)
@@ -112,7 +114,15 @@ export default function ManagePage() {
   }
 
   const handleDelete = async (id: number) => {
-    if (confirm('Are you sure you want to delete this todo?')) {
+    const confirmed = await confirm({
+      title: 'Delete Todo',
+      description: 'Are you sure you want to delete this todo? This action cannot be undone.',
+      confirmText: 'Delete',
+      cancelText: 'Cancel',
+      variant: 'destructive',
+    })
+    
+    if (confirmed) {
       await deleteTodo.mutateAsync(id)
     }
   }

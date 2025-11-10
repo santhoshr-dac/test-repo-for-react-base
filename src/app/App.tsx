@@ -2,14 +2,17 @@ import { Suspense } from 'react'
 import { RouterProvider } from 'react-router-dom'
 import { AuthProvider, QueryProvider } from './providers'
 import { router } from './routes'
+import { ConfirmDialogProvider } from '@/shared/components'
 
 function App() {
   return (
     <QueryProvider>
       <AuthProvider>
-        <Suspense fallback={<div className="flex items-center justify-center min-h-screen">Loading...</div>}>
-          <RouterProvider router={router} />
-        </Suspense>
+        <ConfirmDialogProvider>
+          <Suspense fallback={<div className="flex items-center justify-center min-h-screen">Loading...</div>}>
+            <RouterProvider router={router} />
+          </Suspense>
+        </ConfirmDialogProvider>
       </AuthProvider>
     </QueryProvider>
   )
