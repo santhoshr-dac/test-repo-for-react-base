@@ -57,6 +57,7 @@ export {
   NavigationMenuViewport,
   navigationMenuTriggerStyle,
 } from './navigation-menu'
+export { Page, PageHeader, PageContent } from './page'
 export { Separator } from './separator'
 export {
   Sheet,

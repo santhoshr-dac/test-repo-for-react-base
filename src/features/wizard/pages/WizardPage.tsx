@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Page, PageHeader, PageContent } from '@/components/ui'
 
 const horizontalSteps = [
   { label: 'Account', description: 'Create your account' },
@@ -111,16 +112,15 @@ function VerticalStepperDemo() {
 function WizardPage() {
 
   return (
-    <div className="container mx-auto py-8 space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Wizard Demo</h1>
-        <p className="text-muted-foreground mt-2">
-          Demonstrating horizontal and vertical stepper components
-        </p>
-      </div>
+    <Page>
+      <PageHeader 
+        title="Wizard Demo"
+        description="Demonstrating horizontal and vertical stepper components"
+      />
 
-      {/* Horizontal Stepper Demo */}
-      <Card>
+      <PageContent>
+        {/* Horizontal Stepper Demo */}
+        <Card>
         <CardHeader>
           <CardTitle>Horizontal Stepper</CardTitle>
           <CardDescription>
@@ -144,7 +144,8 @@ function WizardPage() {
           <VerticalStepperDemo />
         </CardContent>
       </Card>
-    </div>
+      </PageContent>
+    </Page>
   )
 }
 

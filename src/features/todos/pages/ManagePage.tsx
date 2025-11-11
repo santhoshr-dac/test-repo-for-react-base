@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Card, CardContent, Button, Checkbox, Input } from '@/components/ui'
+import { Card, CardContent, Button, Checkbox, Input, Page, PageHeader, PageContent } from '@/components/ui'
 import {
   Table,
   TableBody,
@@ -295,23 +295,16 @@ export default function ManagePage() {
   })
 
   return (
-    <div className="container px-6 py-8 max-w-none">
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h2 className="text-2xl font-semibold tracking-tight">
-             Manage Todos
-            </h2>
-            <p className="text-muted-foreground mt-1">
-              Create,edit, and manage your tasks
-            </p>
-          {/* <h1 className="text-3xl font-bold">Manage Todos</h1>
-          <p className="text-gray-600 mt-2">Create, edit, and manage your tasks</p> */}
-        </div>
+    <Page>
+      <PageHeader 
+        title="Manage Todos"
+        description="Create, edit, and manage your tasks"
+      >
         <Button onClick={handleOpenDialog}>
           <Plus className="mr-2 h-4 w-4" />
           Add Todo
         </Button>
-      </div>
+      </PageHeader>
 
       <TodoFormDialog
         open={isDialogOpen}
@@ -320,34 +313,35 @@ export default function ManagePage() {
         onSuccess={handleSuccess}
       />
 
-      {isLoading ? (
-        <div>Loading todos...</div>
-      ) : todos.length > 0 ? (
-        <>
-          <div className="flex items-center gap-2 mb-4">
-            <div className="relative w-80">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Filter by todo name..."
-                value={(table.getColumn('title')?.getFilterValue() as string) ?? ''}
-                onChange={(event) =>
-                  table.getColumn('title')?.setFilterValue(event.target.value)
-                }
-                className="pl-9"
-              />
+      <PageContent>
+        {isLoading ? (
+          <div>Loading todos...</div>
+        ) : todos.length > 0 ? (
+          <>
+            <div className="flex items-center gap-2">
+              <div className="relative w-80">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Filter by todo name..."
+                  value={(table.getColumn('title')?.getFilterValue() as string) ?? ''}
+                  onChange={(event) =>
+                    table.getColumn('title')?.setFilterValue(event.target.value)
+                  }
+                  className="pl-9"
+                />
+              </div>
+              {table.getColumn('completed') && (
+                <FacetedFilter
+                  column={table.getColumn('completed')}
+                  title="Status"
+                  options={[
+                    { label: 'Completed', value: 'true' },
+                    { label: 'Pending', value: 'false' },
+                  ]}
+                />
+              )}
             </div>
-            {table.getColumn('completed') && (
-              <FacetedFilter
-                column={table.getColumn('completed')}
-                title="Status"
-                options={[
-                  { label: 'Completed', value: 'true' },
-                  { label: 'Pending', value: 'false' },
-                ]}
-              />
-            )}
-          </div>
-          <div className="rounded-md border">
+            <div className="rounded-md border">
             <DndContext
               sensors={sensors}
               collisionDetection={closestCenter}
@@ -407,18 +401,19 @@ export default function ManagePage() {
                 </TableBody>
               </Table>
             </DndContext>
-          </div>
-          <div className="mt-4">
-            <PersePagination table={table} />
-          </div>
-        </>
-      ) : (
-        <Card>
-          <CardContent className="p-8 text-center">
-            <p className="text-gray-600">No todos yet. Create your first todo to get started!</p>
-          </CardContent>
-        </Card>
-      )}
-    </div>
+            </div>
+            <div>
+              <PersePagination table={table} />
+            </div>
+          </>
+        ) : (
+          <Card>
+            <CardContent className="p-8 text-center">
+              <p className="text-gray-600">No todos yet. Create your first todo to get started!</p>
+            </CardContent>
+          </Card>
+        )}
+      </PageContent>
+    </Page>
   )
 }

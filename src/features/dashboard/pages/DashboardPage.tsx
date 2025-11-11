@@ -1,4 +1,5 @@
 import { useAuth } from '@/app/providers'
+import { Page, PageHeader, PageContent } from '@/components/ui'
 import { useTodosStats } from '../api'
 import { StatsCard, TasksChart } from '../components'
 
@@ -8,20 +9,17 @@ export default function DashboardPage() {
   const { data: stats, isLoading } = useTodosStats()
 
   return (
-    <div className="container max-w-none px-6 py-8">
-      <div className="mb-8">
-          <h2 className="text-2xl font-semibold tracking-tight">
-             Dashboard
-            </h2>
-            <p className="text-muted-foreground mt-1">
-              Welcome back, {user?.name}!
-            </p>
-      </div>
+    <Page>
+      <PageHeader 
+        title="Dashboard"
+        description={`Welcome back, ${user?.name}!`}
+      />
 
-      {isLoading ? (
-        <div>Loading stats...</div>
-      ) : (
-        <div className="grid md:grid-cols-3 gap-6 mb-8">
+      <PageContent>
+        {isLoading ? (
+          <div>Loading stats...</div>
+        ) : (
+          <div className="grid md:grid-cols-3 gap-6">
           <StatsCard 
             title="Total Tasks" 
             value={stats?.total || 0}
@@ -62,10 +60,11 @@ export default function DashboardPage() {
               Remaining tasks to complete
             </div>
           </StatsCard>
-        </div>
-      )}
+          </div>
+        )}
 
-      <TasksChart />
-    </div>
+        <TasksChart />
+      </PageContent>
+    </Page>
   )
 }
