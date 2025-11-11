@@ -1,4 +1,4 @@
-import { Home, Settings, Landmark } from 'lucide-react'
+import { Home, Settings } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 
 import {
@@ -22,7 +22,7 @@ const items = [
     icon: Home,
   },
   {
-    title: 'Manage',
+    title: 'Table',
     url: '/manage',
     icon: Settings,
   },

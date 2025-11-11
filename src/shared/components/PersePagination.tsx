@@ -1,175 +1,103 @@
+import { Table } from '@tanstack/react-table'
 import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationPrevious,
-  PaginationNext,
-  PaginationLink,
-  PaginationEllipsis,
-} from '@/components/ui/pagination'
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+} from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  SelectPositioner,
+} from '@/components/ui/select'
 
-interface PersePaginationProps {
-  currentPage: number
-  totalPages: number
-  onPageChange: (page: number) => void
-  onPreviousPage: () => void
-  onNextPage: () => void
-  canPreviousPage: boolean
-  canNextPage: boolean
-  className?: string
+interface PersePaginationProps<TData> {
+  table: Table<TData>
 }
 
-export function PersePagination({
-  currentPage,
-  totalPages,
-  onPageChange,
-  onPreviousPage,
-  onNextPage,
-  canPreviousPage,
-  canNextPage,
-  className,
-}: PersePaginationProps) {
-  const renderPageNumbers = () => {
-    const pages = []
-
-    if (totalPages <= 7) {
-      // Show all pages if 7 or fewer
-      for (let i = 1; i <= totalPages; i++) {
-        pages.push(
-          <PaginationItem key={i}>
-            <PaginationLink
-              onClick={() => onPageChange(i - 1)}
-              isActive={currentPage === i}
-              className="cursor-pointer"
-              size="icon"
-            >
-              {i}
-            </PaginationLink>
-          </PaginationItem>
-        )
-      }
-    } else {
-      // Show first page
-      pages.push(
-        <PaginationItem key={1}>
-          <PaginationLink
-            onClick={() => onPageChange(0)}
-            isActive={currentPage === 1}
-            className="cursor-pointer"
-            size="icon"
-          >
-            1
-          </PaginationLink>
-        </PaginationItem>
-      )
-
-      // Show ellipsis or page 2
-      if (currentPage > 3) {
-        pages.push(
-          <PaginationItem key="ellipsis-1">
-            <PaginationEllipsis />
-          </PaginationItem>
-        )
-      } else if (totalPages > 1) {
-        pages.push(
-          <PaginationItem key={2}>
-            <PaginationLink
-              onClick={() => onPageChange(1)}
-              isActive={currentPage === 2}
-              className="cursor-pointer"
-              size="icon"
-            >
-              2
-            </PaginationLink>
-          </PaginationItem>
-        )
-      }
-
-      // Show middle pages
-      const start = Math.max(2, currentPage - 1)
-      const end = Math.min(totalPages - 1, currentPage + 1)
-      for (let i = start; i <= end; i++) {
-        if (i !== 1 && i !== totalPages) {
-          pages.push(
-            <PaginationItem key={i}>
-              <PaginationLink
-                onClick={() => onPageChange(i - 1)}
-                isActive={currentPage === i}
-                className="cursor-pointer"
-                size="icon"
-              >
-                {i}
-              </PaginationLink>
-            </PaginationItem>
-          )
-        }
-      }
-
-      // Show ellipsis or second to last page
-      if (currentPage < totalPages - 2) {
-        pages.push(
-          <PaginationItem key="ellipsis-2">
-            <PaginationEllipsis />
-          </PaginationItem>
-        )
-      } else if (totalPages > 2 && currentPage !== totalPages - 1) {
-        pages.push(
-          <PaginationItem key={totalPages - 1}>
-            <PaginationLink
-              onClick={() => onPageChange(totalPages - 2)}
-              isActive={currentPage === totalPages - 1}
-              className="cursor-pointer"
-              size="icon"
-            >
-              {totalPages - 1}
-            </PaginationLink>
-          </PaginationItem>
-        )
-      }
-
-      // Show last page
-      if (totalPages > 1) {
-        pages.push(
-          <PaginationItem key={totalPages}>
-            <PaginationLink
-              onClick={() => onPageChange(totalPages - 1)}
-              isActive={currentPage === totalPages}
-              className="cursor-pointer"
-              size="icon"
-            >
-              {totalPages}
-            </PaginationLink>
-          </PaginationItem>
-        )
-      }
-    }
-
-    return pages
-  }
-
+export function PersePagination<TData>({
+  table,
+}: PersePaginationProps<TData>) {
   return (
-    <Pagination className={className}>
-      <PaginationContent>
-        <PaginationItem>
-          <PaginationPrevious
-            onClick={onPreviousPage}
-            className={
-              !canPreviousPage
-                ? 'pointer-events-none opacity-50'
-                : 'cursor-pointer'
-            }
-          />
-        </PaginationItem>
-        {renderPageNumbers()}
-        <PaginationItem>
-          <PaginationNext
-            onClick={onNextPage}
-            className={
-              !canNextPage ? 'pointer-events-none opacity-50' : 'cursor-pointer'
-            }
-          />
-        </PaginationItem>
-      </PaginationContent>
-    </Pagination>
+    <div className="flex items-center justify-between px-2">
+      <div className="text-muted-foreground flex-1 text-sm">
+        {table.getFilteredSelectedRowModel().rows.length} of{' '}
+        {table.getFilteredRowModel().rows.length} row(s) selected.
+      </div>
+      <div className="flex items-center space-x-6 lg:space-x-8">
+        <div className="flex items-center space-x-2">
+          <p className="text-sm font-medium">Rows per page</p>
+          <Select
+            value={`${table.getState().pagination.pageSize}`}
+            onValueChange={(value) => {
+              table.setPageSize(Number(value))
+            }}
+          >
+            <SelectTrigger className="h-8 w-[70px]">
+              <SelectValue placeholder={`${table.getState().pagination.pageSize}`} />
+            </SelectTrigger>
+            <SelectPositioner>
+              <SelectContent>
+                {[10, 20, 25, 30, 40, 50].map((pageSize) => (
+                  <SelectItem key={pageSize} value={`${pageSize}`}>
+                    {pageSize}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </SelectPositioner>
+          </Select>
+        </div>
+        <div className="flex w-[100px] items-center justify-center text-sm font-medium">
+          Page {table.getState().pagination.pageIndex + 1} of{' '}
+          {table.getPageCount()}
+        </div>
+        <div className="flex items-center space-x-2">
+          <Button
+            variant="outline"
+            size="icon"
+            className="hidden size-8 lg:flex"
+            onClick={() => table.setPageIndex(0)}
+            disabled={!table.getCanPreviousPage()}
+          >
+            <span className="sr-only">Go to first page</span>
+            <ChevronsLeft />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            className="size-8"
+            onClick={() => table.previousPage()}
+            disabled={!table.getCanPreviousPage()}
+          >
+            <span className="sr-only">Go to previous page</span>
+            <ChevronLeft />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            className="size-8"
+            onClick={() => table.nextPage()}
+            disabled={!table.getCanNextPage()}
+          >
+            <span className="sr-only">Go to next page</span>
+            <ChevronRight />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            className="hidden size-8 lg:flex"
+            onClick={() => table.setPageIndex(table.getPageCount() - 1)}
+            disabled={!table.getCanNextPage()}
+          >
+            <span className="sr-only">Go to last page</span>
+            <ChevronsRight />
+          </Button>
+        </div>
+      </div>
+    </div>
   )
 }

@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import apiClient from '@/shared/lib/apiClient'
 import type { Todo, CreateTodoDto, UpdateTodoDto } from '../types'
+import { toast } from 'sonner'
 
 // Fetch all todos
 export const useTodos = () => {
@@ -50,6 +51,10 @@ export const useUpdateTodo = () => {
         )
       })
       queryClient.invalidateQueries({ queryKey: ['todos-stats'] })
+      toast.success('Todo updated successfully')
+    },
+    onError: () => {
+      toast.error('Failed to update todo')
     },
   })
 }
@@ -70,6 +75,10 @@ export const useDeleteTodo = () => {
         return old.filter(todo => todo.id !== deletedId)
       })
       queryClient.invalidateQueries({ queryKey: ['todos-stats'] })
+      toast.success('Todo deleted successfully')
+    },
+    onError: () => {
+      toast.error('Failed to delete todo')
     },
   })
 }

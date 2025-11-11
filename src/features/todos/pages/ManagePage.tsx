@@ -408,16 +408,9 @@ export default function ManagePage() {
               </Table>
             </DndContext>
           </div>
-          <PersePagination
-            currentPage={table.getState().pagination.pageIndex + 1}
-            totalPages={table.getPageCount()}
-            onPageChange={table.setPageIndex}
-            onPreviousPage={() => table.previousPage()}
-            onNextPage={() => table.nextPage()}
-            canPreviousPage={table.getCanPreviousPage()}
-            canNextPage={table.getCanNextPage()}
-            className="mt-4 justify-end"
-          />
+          <div className="mt-4">
+            <PersePagination table={table} />
+          </div>
         </>
       ) : (
         <Card>

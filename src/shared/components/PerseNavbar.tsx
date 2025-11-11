@@ -1,10 +1,13 @@
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui'
 import { useAuth } from '@/app/providers'
+import { Menu } from 'lucide-react'
+import { useSidebar } from '@/components/ui/sidebar'
 
 export function PerseNavbar() {
   const navigate = useNavigate()
   const { logout, user } = useAuth()
+  const { toggleSidebar } = useSidebar()
   const logoUrl = import.meta.env.VITE_LOGO_URL
 
   const handleLogout = () => {
@@ -17,7 +20,16 @@ export function PerseNavbar() {
       <div className="mx-auto px-4 w-full">
         <div className="flex justify-between items-center h-full">
           <div className="flex items-center gap-2">
-            {/* {user && <SidebarTrigger />} */}
+            {user && (
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={toggleSidebar}
+                className="md:hidden"
+              >
+                <Menu className="h-5 w-5" />
+              </Button>
+            )}
             {logoUrl && (
               <img 
                 src={logoUrl} 

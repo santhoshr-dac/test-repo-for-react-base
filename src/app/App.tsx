@@ -3,6 +3,7 @@ import { RouterProvider } from 'react-router-dom'
 import { AuthProvider, QueryProvider } from './providers'
 import { router } from './routes'
 import { ConfirmDialogProvider } from '@/shared/components'
+import { Toaster } from '@/components/ui/sonner'
 
 function App() {
   return (
@@ -12,6 +13,7 @@ function App() {
           <Suspense fallback={<div className="flex items-center justify-center min-h-screen">Loading...</div>}>
             <RouterProvider router={router} />
           </Suspense>
+          <Toaster position="top-center" />
         </ConfirmDialogProvider>
       </AuthProvider>
     </QueryProvider>
