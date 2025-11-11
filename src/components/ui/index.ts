@@ -95,6 +95,7 @@ export {
   useSidebar,
 } from './sidebar'
 export { Skeleton } from './skeleton'
+export { Stepper, Step, StepLabel, StepContent } from './stepper'
 export {
   Tooltip,
   TooltipTrigger,

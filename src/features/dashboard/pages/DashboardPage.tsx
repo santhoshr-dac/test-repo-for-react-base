@@ -8,7 +8,7 @@ export default function DashboardPage() {
   const { data: stats, isLoading } = useTodosStats()
 
   return (
-    <div className="container mx-auto px-6 py-8">
+    <div className="container max-w-none px-6 py-8">
       <div className="mb-8">
           <h2 className="text-2xl font-semibold tracking-tight">
              Dashboard

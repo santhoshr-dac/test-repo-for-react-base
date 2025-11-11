@@ -9,6 +9,7 @@ const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'))
 const RegisterPage = lazy(() => import('@/features/auth/pages/RegisterPage'))
 const DashboardPage = lazy(() => import('@/features/dashboard/pages/DashboardPage'))
 const ManagePage = lazy(() => import('@/features/todos/pages/ManagePage'))
+const WizardPage = lazy(() => import('@/features/wizard/pages/WizardPage'))
 
 // Home route component that redirects based on auth
 function HomePage() {
@@ -47,6 +48,14 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <ManagePage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'wizard',
+        element: (
+          <ProtectedRoute>
+            <WizardPage />
           </ProtectedRoute>
         ),
       },
