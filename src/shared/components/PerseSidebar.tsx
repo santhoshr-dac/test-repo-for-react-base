@@ -1,4 +1,4 @@
-import { Home, Settings, Wand2 } from 'lucide-react'
+import { Home, Map, Settings, Wand2 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 
 import {
@@ -31,6 +31,11 @@ const items = [
     url: '/wizard',
     icon: Wand2,
   },
+  {
+    title: 'Maps',
+    url: '/maps',
+    icon: Map,
+  }
 ]
 
 export function PerseSidebar() {

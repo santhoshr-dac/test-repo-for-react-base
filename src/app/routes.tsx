@@ -2,6 +2,7 @@ import { lazy } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { MainLayout, ProtectedRoute } from './layout'
 import { useAuth } from './providers'
+import MapPage from '@/features/maps/pages/MapPage'
 
 // Lazy load pages for code splitting
 const LandingPage = lazy(() => import('@/features/landing/pages/LandingPage'))
@@ -56,6 +57,14 @@ export const router = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <WizardPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'maps',
+        element: (
+          <ProtectedRoute>
+            <MapPage />
           </ProtectedRoute>
         ),
       },
