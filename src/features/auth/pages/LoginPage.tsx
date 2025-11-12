@@ -21,7 +21,9 @@ export default function LoginPage() {
   const onSubmit = async (data: LoginFormData) => {
     try {
       await login(data.email, data.password)
-      navigate('/dashboard')
+      // Redirect to dashboard in demo mode, home in base mode
+      const redirectPath = import.meta.env.VITE_DEMO_MODE === 'true' ? '/dashboard' : '/'
+      navigate(redirectPath)
     } catch (error) {
       console.error('Login failed:', error)
     }

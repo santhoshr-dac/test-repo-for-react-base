@@ -1,24 +1,11 @@
 import { lazy } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
-import { MainLayout, ProtectedRoute } from './layout'
-import { useAuth } from './providers'
-import MapPage from '@/features/maps/pages/MapPage'
+import { MainLayout } from './layout'
 
 // Lazy load pages for code splitting
-const LandingPage = lazy(() => import('@/features/landing/pages/LandingPage'))
-const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'))
-const RegisterPage = lazy(() => import('@/features/auth/pages/RegisterPage'))
-const DashboardPage = lazy(() => import('@/features/dashboard/pages/DashboardPage'))
-const ManagePage = lazy(() => import('@/features/todos/pages/ManagePage'))
-const WizardPage = lazy(() => import('@/features/wizard/pages/WizardPage'))
+const HomePage = lazy(() => import('@/features/home/pages/HomePage'))
 
-// Home route component that redirects based on auth
-function HomePage() {
-  const { isAuthenticated } = useAuth()
-  return isAuthenticated ? <Navigate to="/dashboard" replace /> : <LandingPage />
-}
-
-// Router configuration
+// Base router configuration - minimal template with home page only
 export const router = createBrowserRouter([
   {
     path: '/',
@@ -27,46 +14,6 @@ export const router = createBrowserRouter([
       {
         index: true,
         element: <HomePage />,
-      },
-      {
-        path: 'login',
-        element: <LoginPage />,
-      },
-      {
-        path: 'register',
-        element: <RegisterPage />,
-      },
-      {
-        path: 'dashboard',
-        element: (
-          <ProtectedRoute>
-            <DashboardPage />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'manage',
-        element: (
-          <ProtectedRoute>
-            <ManagePage />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'wizard',
-        element: (
-          <ProtectedRoute>
-            <WizardPage />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: 'maps',
-        element: (
-          <ProtectedRoute>
-            <MapPage />
-          </ProtectedRoute>
-        ),
       },
       {
         path: '*',

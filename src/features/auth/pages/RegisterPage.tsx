@@ -23,7 +23,9 @@ export default function RegisterPage() {
   const onSubmit = async (data: RegisterFormData) => {
     try {
       await registerUser(data.name, data.email, data.password)
-      navigate('/dashboard')
+      // Redirect to dashboard in demo mode, home in base mode
+      const redirectPath = import.meta.env.VITE_DEMO_MODE === 'true' ? '/dashboard' : '/'
+      navigate(redirectPath)
     } catch (error) {
       console.error('Registration failed:', error)
     }

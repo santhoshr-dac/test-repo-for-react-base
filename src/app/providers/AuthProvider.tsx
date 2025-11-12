@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react'
+import { createContext, useContext, ReactNode } from 'react'
 import { useLocalStorage } from '@/shared/hooks'
 
 interface User {
@@ -21,6 +21,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useLocalStorage<User | null>('user', null)
   const [token, setToken] = useLocalStorage<string | null>('auth_token', null)
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const login = async (email: string, password: string) => {
     // Mock authentication - JSONPlaceholder doesn't have auth
     // In production, this would call your auth API
@@ -35,6 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setToken(mockToken)
   }
 
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const register = async (name: string, email: string, password: string) => {
     // Mock registration
     const mockUser = {

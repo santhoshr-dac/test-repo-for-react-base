@@ -14,8 +14,8 @@ import {
   SidebarTrigger,
 } from '@/components/ui/sidebar'
 
-// Menu items.
-const items = [
+// Demo menu items - only shown when VITE_DEMO_MODE is true
+const demoItems = [
   {
     title: 'Dashboard',
     url: '/dashboard',
@@ -39,6 +39,9 @@ const items = [
 ]
 
 export function PerseSidebar() {
+  // Only show menu items in demo mode
+  const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true'
+  const items = isDemoMode ? demoItems : []
   return (
     <>
       <Sidebar variant='sidebar' collapsible='icon'>
