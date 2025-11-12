@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import apiClient from '@/shared/lib/apiClient'
+import demoApiClient from '@/shared/lib/demoApiClient'
 
 interface DemoTodo {
   userId: number
@@ -13,7 +13,7 @@ export const useDemoTodosStats = () => {
   return useQuery({
     queryKey: ['demo-todos-stats'],
     queryFn: async () => {
-      const response = await apiClient.get<DemoTodo[]>('/todos?userId=1&_limit=20')
+      const response = await demoApiClient.get<DemoTodo[]>('/todos?userId=1&_limit=20')
       const todos = response.data
       return {
         total: todos.length,

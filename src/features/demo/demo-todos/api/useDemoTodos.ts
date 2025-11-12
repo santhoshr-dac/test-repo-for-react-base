@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import apiClient from '@/shared/lib/apiClient'
+import demoApiClient from '@/shared/lib/demoApiClient'
 import type { DemoTodo, CreateDemoTodoDto, UpdateDemoTodoDto } from '../types'
 import { toast } from 'sonner'
 
@@ -8,7 +8,7 @@ export const useDemoTodos = () => {
   return useQuery({
     queryKey: ['demo-todos'],
     queryFn: async () => {
-      const response = await apiClient.get<DemoTodo[]>('/todos?userId=1&_limit=20')
+      const response = await demoApiClient.get<DemoTodo[]>('/todos?userId=1&_limit=20')
       return response.data
     },
   })
@@ -20,7 +20,7 @@ export const useCreateDemoTodo = () => {
   
   return useMutation({
     mutationFn: async (data: CreateDemoTodoDto) => {
-      const response = await apiClient.post<DemoTodo>('/todos', {
+      const response = await demoApiClient.post<DemoTodo>('/todos', {
         ...data,
         userId: 1,
       })
@@ -39,7 +39,7 @@ export const useUpdateDemoTodo = () => {
   
   return useMutation({
     mutationFn: async ({ id, data }: { id: number; data: UpdateDemoTodoDto }) => {
-      const response = await apiClient.patch<DemoTodo>(`/todos/${id}`, data)
+      const response = await demoApiClient.patch<DemoTodo>(`/todos/${id}`, data)
       return { id, data: response.data }
     },
     onSuccess: ({ id, data: responseData }) => {
@@ -65,7 +65,7 @@ export const useDeleteDemoTodo = () => {
   
   return useMutation({
     mutationFn: async (id: number) => {
-      await apiClient.delete(`/todos/${id}`)
+      await demoApiClient.delete(`/todos/${id}`)
       return id
     },
     onSuccess: (deletedId) => {

@@ -1,6 +1,6 @@
 {
-  "name": "react-feature-scaffold",
-  "description": "Generation rules for a medium-complexity React + TypeScript app using Vite, Tailwind, shadcn/ui, React Query, Zustand, Zod, Axios, and RHF.",
+  "name": "react-base-app-development",
+  "description": "Development guidelines for building on top of the React Base App template. This template provides a clean foundation with optional demo features.",
   "stack": {
     "framework": "React 18+",
     "tooling": "Vite",
@@ -15,58 +15,101 @@
     "styling": "Tailwind CSS",
     "primaryColor": "#006973"
   },
-  "structure": {
+  "template_structure": {
     "root": "src/",
-    "folders": [
-      "app/ (App.tsx, routes.tsx, providers/, layout/)",
-      "features/ (feature folders: each has components/, pages/, hooks/, api/, types.ts, schemas.ts, index.ts)",
-      "shared/ (components/, hooks/, lib/, store/, utils/, constants/)",
-      "components/ui/ (shadcn generated components: Button, Input, Card, Dialog, Navbar)",
-      "styles/ (global.css, tailwind.css, tailwind.config.ts)",
-      "assets/ (images, svgs)"
+    "existing_folders": [
+      "app/ (App.tsx, routes.tsx, demo-routes.tsx, providers/, layout/)",
+      "features/auth/ (authentication feature - ready to use)",
+      "features/home/ (base template home page)",
+      "features/demo/ (demo features: demo-dashboard, demo-landing, demo-maps, demo-todos, demo-wizard)",
+      "shared/ (reusable components, hooks, lib, store, constants)",
+      "components/ui/ (shadcn/ui components: Button, Input, Card, Dialog, Table, Form, etc.)",
+      "styles/ (global.css with Tailwind configuration)"
     ]
   },
-  "generation_requirements": {
-    "must_generate": [
-      "full folder tree (expanded)",
-      "tailwind.config.ts snippet with primary color",
-      "src/shared/lib/apiClient.ts (axios instance)",
-      "AuthProvider stub in app/providers/",
-      "QueryClient wiring in main.tsx",
-      "example feature stubs for auth, dashboard, reports, manage, landing",
-      "shadcn/ui component stubs in src/components/ui/",
-      "Zustand store stub in src/shared/store/uiStore.ts",
-      "RHF + Zod integration example in features/auth/schemas.ts and LoginPage.tsx",
-      "ESLint + Prettier config placeholders",
-      ".env.example with VITE_API_BASE_URL"
+  "demo_mode": {
+    "description": "The template includes a demo mode toggle via VITE_DEMO_MODE environment variable",
+    "default": "false (clean base template)",
+    "when_true": "Shows full demo app with dashboard, todos, maps, wizard features",
+    "when_false": "Shows only home page with instructions to enable demo mode",
+    "toggle_location": ".env file - set VITE_DEMO_MODE=true or false"
+  },
+  "feature_development_guidelines": {
+    "adding_new_features": [
+      "Create feature folder under src/features/ (e.g., src/features/my-feature/)",
+      "Follow structure: pages/, components/, hooks/, api/, types.ts, schemas.ts, index.ts",
+      "Export main page component from index.ts",
+      "Add route to src/app/routes.tsx (for base app) or demo-routes.tsx (for demo features)",
+      "Use lazy loading for page imports: lazy(() => import('@/features/my-feature/pages/MyPage'))"
     ],
-    "should_not_generate": [
-      "full implementations beyond minimal stubs",
-      "large third-party theme overrides",
-      "server code (only client-side scaffold)"
+    "using_existing_infrastructure": [
+      "API calls: Use apiClient from @/shared/lib/apiClient (pre-configured Axios instance with API key authentication)",
+      "React Query: Already wired in QueryProvider, use useQuery/useMutation hooks",
+      "Auth: Use useAuth() hook from @/app/providers for authentication state",
+      "Zustand: Use uiStore from @/shared/store/uiStore for UI state management",
+      "Forms: Use React Hook Form + Zod validation (see auth/schemas.ts for examples)",
+      "UI Components: Import from @/components/ui (pre-built shadcn components)",
+      "Shared utilities: Use components/hooks from @/shared"
+    ],
+    "protected_routes": [
+      "Wrap routes with <ProtectedRoute> component from @/app/layout",
+      "Example: <ProtectedRoute><MyPage /></ProtectedRoute>",
+      "Automatically redirects unauthenticated users to home page"
     ]
+  },
+  "demo_features_reference": {
+    "description": "Demo features serve as implementation examples. You can reference but avoid modifying them.",
+    "examples": [
+      "demo-dashboard: Stats cards, charts with React Query",
+      "demo-todos: Full CRUD with TanStack Table, drag-drop, filtering, pagination",
+      "demo-maps: Mapbox integration, GIS API usage, sidebar patterns",
+      "demo-wizard: Multi-step forms with stepper component",
+      "demo-landing: Marketing page layout"
+    ],
+    "note": "All demo components/hooks are prefixed with 'Demo' to avoid naming conflicts"
   },
   "naming_conventions": {
     "components": "PascalCase.tsx",
     "hooks": "useCamelCase.ts",
     "files_folders": "kebab-case",
-    "types_schemas": "types.ts, schemas.ts"
+    "types_schemas": "types.ts, schemas.ts",
+    "feature_exports": "Export main components from feature index.ts for clean imports"
   },
-  "general_guidelines": [
+  "development_guidelines": [
     "Keep components lean and focused on rendering.",
-    "Move logic to custom hooks colocated with the feature.",
+    "Move business logic to custom hooks colocated with the feature.",
     "Prefer clarity over cleverness and avoid premature abstraction.",
-    "Co-locate related files (component, hook, schema, test) per feature.",
+    "Co-locate related files (component, hook, schema, API call) per feature.",
     "Use React Query for server state and Zustand for UI/ephemeral state.",
-    "Use Tailwind for styling and define tokens in tailwind.config.ts.",
-    "Validate inputs with Zod and integrate via @hookform/resolvers/zod.",
+    "Use Tailwind for styling - all tokens defined in tailwind.config.ts.",
+    "Validate all form inputs with Zod schemas and use @hookform/resolvers/zod.",
     "Keep useEffect dependency arrays correct and split effects by concern.",
-    "Document key decisions with short README files inside feature folders."
+    "Reference demo features for implementation patterns but build your own features in src/features/.",
+    "Use shared components (PersePagination, FacetedFilter, ConfirmDialog) from @/shared/components.",
+    "Leverage existing UI components from @/components/ui before creating custom ones."
   ],
-  "output_format": {
-    "folder_tree": "text tree (rooted at src/)",
-    "stubs": "minimal .tsx/.ts files with one-line comments describing functionality",
-    "config_snippets": "include tailwind.config.ts color snippet and apiClient.ts content"
+  "getting_started": {
+    "for_base_template": [
+      "1. Set VITE_DEMO_MODE=false in .env",
+      "2. Create new feature folder: src/features/my-feature/",
+      "3. Add pages, components, API hooks following feature structure",
+      "4. Add route to src/app/routes.tsx",
+      "5. Import and use shared utilities, UI components, and hooks"
+    ],
+    "for_demo_exploration": [
+      "1. Set VITE_DEMO_MODE=true in .env",
+      "2. Explore demo features in src/features/demo/",
+      "3. Reference implementation patterns (React Query, forms, tables, maps)",
+      "4. Build your own features outside the demo/ folder"
+    ]
   },
-  "notes_for_assistant": "Generate TypeScript-first scaffolding, keep examples minimal and replaceable, ensure routes are lazy-load ready, wire QueryClientProvider and AuthProvider in entrypoint. Avoid opinionated architecture beyond these rules; do not create unnecessary global CSS per component when using Tailwind."
+  "environment_variables": {
+    "VITE_DEMO_MODE": "Toggle demo features (true/false)",
+    "VITE_API_BASE_URL": "Main API base URL (GIS API)",
+    "VITE_API_KEY": "API authentication key",
+    "VITE_DEMO_API_BASE_URL": "Demo JSONPlaceholder API (used by demo features only)",
+    "VITE_LOGO_URL": "Application logo URL",
+    "VITE_MAPBOX_ACCESS_TOKEN": "Mapbox token for map features (demo)"
+  },
+  "assistant_instructions": "When building new features, follow the established patterns: create feature folder with proper structure, use existing infrastructure (apiClient, React Query, shared components), add routes properly, and maintain TypeScript types. Reference demo features for examples but build new features outside demo/ folder. Keep code clean, typed, and follow the component/logic separation principles."
 }

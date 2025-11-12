@@ -1,8 +1,8 @@
-import perseApiClient from '@/shared/lib/perseApiClient'
+import apiClient from '@/shared/lib/apiClient'
 import type { DemoAPIResponse, DemoBuildingsGeoJSON } from '../types/DemoBuilding'
 
 export async function getDemoBuildingsFromPostcode(postcode: string): Promise<DemoBuildingsGeoJSON> {
-  const response = await perseApiClient.get<DemoAPIResponse<DemoBuildingsGeoJSON>>(
+  const response = await apiClient.get<DemoAPIResponse<DemoBuildingsGeoJSON>>(
     '/gis/v1/buildings-from-postcode',
     {
       params: { postcode },
