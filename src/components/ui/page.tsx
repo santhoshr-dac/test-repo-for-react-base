@@ -8,7 +8,7 @@ interface PageProps {
 
 export function Page({ children, className }: PageProps) {
   return (
-    <div className={cn('container max-w-none px-6 py-8', className)}>
+    <div className={cn('container max-w-none sm:px-6 sm:py-8', className)}>
       {children}
     </div>
   )
