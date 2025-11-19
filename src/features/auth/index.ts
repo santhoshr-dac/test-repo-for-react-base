@@ -1,4 +1,5 @@
 export { default as LoginPage } from './pages/LoginPage'
 export { default as RegisterPage } from './pages/RegisterPage'
+export { default as PerseLoginPage } from './pages/PerseLoginPage'
 export * from './types'
 export * from './schemas'

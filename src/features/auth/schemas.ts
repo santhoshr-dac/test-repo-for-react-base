@@ -20,3 +20,10 @@ export const registerSchema = z.object({
 })
 
 export type RegisterFormData = z.infer<typeof registerSchema>
+
+// Magic link login schema
+export const magicLinkSchema = z.object({
+  email: z.string().email('Invalid email address'),
+})
+
+export type MagicLinkFormData = z.infer<typeof magicLinkSchema>
