@@ -1,68 +1,76 @@
-import { createContext, useContext, ReactNode } from 'react'
-import { useLocalStorage } from '@/shared/hooks'
+import { createContext, useContext, ReactNode, useState, useEffect } from 'react'
+import { getCurrentUser, getAuthSession, signOutUser } from '@/lib/cognito'
 
 interface User {
-  id: number
-  name: string
-  email: string
+  username: string
+  email?: string
+  userId: string
 }
 
 interface AuthContextType {
   user: User | null
-  login: (email: string, password: string) => Promise<void>
-  register: (name: string, email: string, password: string) => Promise<void>
-  logout: () => void
   isAuthenticated: boolean
+  isLoading: boolean
+  logout: () => Promise<void>
+  refreshAuth: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useLocalStorage<User | null>('user', null)
-  const [token, setToken] = useLocalStorage<string | null>('auth_token', null)
+  const [user, setUser] = useState<User | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const login = async (email: string, password: string) => {
-    // Mock authentication - JSONPlaceholder doesn't have auth
-    // In production, this would call your auth API
-    const mockUser = {
-      id: 1,
-      name: 'Demo User',
-      email: email,
+  const loadUser = async () => {
+    try {
+      const cognitoUser = await getCurrentUser()
+      if (cognitoUser) {
+        const session = await getAuthSession()
+        const email = session?.tokens?.idToken?.payload?.email as string | undefined
+        
+        setUser({
+          username: cognitoUser.username,
+          email: email,
+          userId: cognitoUser.userId,
+        })
+      } else {
+        setUser(null)
+      }
+    } catch (error) {
+      console.error('Error loading user:', error)
+      setUser(null)
+    } finally {
+      setIsLoading(false)
     }
-    const mockToken = 'mock-jwt-token-' + Date.now()
-    
-    setUser(mockUser)
-    setToken(mockToken)
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const register = async (name: string, email: string, password: string) => {
-    // Mock registration
-    const mockUser = {
-      id: Math.floor(Math.random() * 1000),
-      name,
-      email,
+  useEffect(() => {
+    loadUser()
+  }, [])
+
+  const logout = async () => {
+    try {
+      await signOutUser()
+      setUser(null)
+    } catch (error) {
+      console.error('Error signing out:', error)
+      throw error
     }
-    const mockToken = 'mock-jwt-token-' + Date.now()
-    
-    setUser(mockUser)
-    setToken(mockToken)
   }
 
-  const logout = () => {
-    setUser(null)
-    setToken(null)
+  const refreshAuth = async () => {
+    setIsLoading(true)
+    await loadUser()
   }
 
   return (
     <AuthContext.Provider
       value={{
         user,
-        login,
-        register,
+        isAuthenticated: !!user,
+        isLoading,
         logout,
-        isAuthenticated: !!user && !!token,
+        refreshAuth,
       }}
     >
       {children}

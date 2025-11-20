@@ -1,6 +1,12 @@
+import { Navigate, useNavigate } from 'react-router-dom'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { useAuth } from '@/app/providers'
 
-export default function HomePage() {
+// Landing page component
+function LandingPage() {
+  const navigate = useNavigate()
+
   return (
     <div className="container mx-auto px-4 py-16">
       <div className="flex min-h-[60vh] items-center justify-center">
@@ -35,9 +41,24 @@ export default function HomePage() {
                 <code className="bg-muted px-1 rounded">src/features/</code> directory.
               </p>
             </div>
+
+            <div className="pt-6 flex justify-center">
+              <Button 
+                onClick={() => navigate('/auth')}
+                size="lg"
+              >
+                Login
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>
     </div>
   )
+}
+
+// Home route component that redirects based on auth
+export default function HomePage() {
+  const { isAuthenticated } = useAuth()
+  return isAuthenticated ? <Navigate to="/dashboard" replace /> : <LandingPage />
 }

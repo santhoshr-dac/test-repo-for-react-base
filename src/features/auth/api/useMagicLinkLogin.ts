@@ -5,6 +5,7 @@ interface MagicLinkRequest {
   email: string
   subject: string
   URL: string
+  type: string
 }
 
 interface UseMagicLinkLoginReturn {
@@ -32,7 +33,7 @@ export function useMagicLinkLogin(): UseMagicLinkLoginReturn {
       const apiUrl = import.meta.env.VITE_MAGIC_LINK_API_URL
       const subject = import.meta.env.VITE_MAGIC_LINK_SUBJECT
       const redirectUrl = import.meta.env.VITE_MAGIC_LINK_REDIRECT_URL
-      const utmSource = import.meta.env.VITE_MAGIC_LINK_UTM_SOURCE || 'edf'
+      const utmSource = import.meta.env.VITE_MAGIC_LINK_UTM_SOURCE || null
 
       if (!apiUrl || !subject || !redirectUrl) {
         throw new Error('Magic link configuration is missing. Please check environment variables.')
@@ -42,9 +43,12 @@ export function useMagicLinkLogin(): UseMagicLinkLoginReturn {
         email,
         subject,
         URL: redirectUrl,
+        type: 'email'
       }
 
-      await axios.post(`${apiUrl}?utmSource=${utmSource}`, payload, {
+      const url = utmSource ? `${apiUrl}?utmSource=${utmSource}` : apiUrl
+
+      await axios.post(url, payload, {
         headers: {
           'Accept': 'application/json, text/plain, */*',
           'Content-Type': 'application/json',

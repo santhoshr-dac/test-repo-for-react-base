@@ -38,10 +38,18 @@ const demoItems = [
   }
 ]
 
+const appItems = [
+  {
+    title: 'Dashboard',
+    url: '/dashboard',
+    icon: Home,
+  },
+]
+
 export function PerseSidebar() {
   // Only show menu items in demo mode
   const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true'
-  const items = isDemoMode ? demoItems : []
+  const items = isDemoMode ? demoItems : appItems
   return (
     <>
       <Sidebar variant='sidebar' collapsible='icon'>

@@ -1,7 +1,7 @@
 import { lazy } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { MainLayout, ProtectedRoute } from './layout'
-import { useAuth } from './providers'
+import { useDemoAuth } from './providers'
 
 // Lazy load demo pages for code splitting
 const DemoLandingPage = lazy(() => import('@/features/demo/demo-landing/pages/DemoLandingPage'))
@@ -14,7 +14,7 @@ const DemoMapPage = lazy(() => import('@/features/demo/demo-maps/pages/DemoMapPa
 
 // Demo Home route component that redirects based on auth
 function DemoHomePage() {
-  const { isAuthenticated } = useAuth()
+  const { isAuthenticated } = useDemoAuth()
   return isAuthenticated ? <Navigate to="/dashboard" replace /> : <DemoLandingPage />
 }
 
