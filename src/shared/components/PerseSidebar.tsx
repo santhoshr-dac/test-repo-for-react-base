@@ -1,4 +1,4 @@
-import { Home, Map, Settings, Wand2 } from 'lucide-react'
+import { Home, Library, Map, Settings, Wand2 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 
 import {
@@ -35,6 +35,11 @@ const demoItems = [
     title: 'Maps',
     url: '/maps',
     icon: Map,
+  },
+  {
+    title: 'Perselib',
+    url: '/perselib',
+    icon: Library,
   }
 ]
 

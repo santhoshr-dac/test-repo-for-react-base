@@ -11,6 +11,7 @@ const DemoDashboardPage = lazy(() => import('@/features/demo/demo-dashboard/page
 const DemoManagePage = lazy(() => import('@/features/demo/demo-todos/pages/DemoManagePage'))
 const DemoWizardPage = lazy(() => import('@/features/demo/demo-wizard/pages/DemoWizardPage'))
 const DemoMapPage = lazy(() => import('@/features/demo/demo-maps/pages/DemoMapPage'))
+const PerselibPage = lazy(() => import('@/features/perselib/pages/PerselibPage'))
 
 // Demo Home route component that redirects based on auth
 function DemoHomePage() {
@@ -65,6 +66,14 @@ export const demoRouter = createBrowserRouter([
         element: (
           <ProtectedRoute>
             <DemoMapPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'perselib',
+        element: (
+          <ProtectedRoute>
+            <PerselibPage />
           </ProtectedRoute>
         ),
       },
