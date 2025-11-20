@@ -1,21 +1,6 @@
-import { createContext, useContext, ReactNode, useState, useEffect } from 'react'
+import { useContext, ReactNode, useState, useEffect } from 'react'
 import { getCurrentUser, getAuthSession, signOutUser } from '@/lib/cognito'
-
-interface User {
-  name: string
-  email?: string
-  userId: string
-}
-
-interface AuthContextType {
-  user: User | null
-  isAuthenticated: boolean
-  isLoading: boolean
-  logout: () => Promise<void>
-  refreshAuth: () => Promise<void>
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined)
+import { AuthContext, User } from './auth-context'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)

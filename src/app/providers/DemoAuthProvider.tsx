@@ -1,5 +1,6 @@
 import { createContext, useContext, ReactNode } from 'react'
 import { useLocalStorage } from '@/shared/hooks'
+import { AuthContext } from './auth-context'
 
 interface User {
   id: number
@@ -55,6 +56,14 @@ export function DemoAuthProvider({ children }: { children: ReactNode }) {
     setToken(null)
   }
 
+  const authContextValue = {
+    user: user ? { name: user.name, email: user.email, userId: String(user.id) } : null,
+    isAuthenticated: !!user && !!token,
+    isLoading: false,
+    logout: async () => { logout() },
+    refreshAuth: async () => {}
+  }
+
   return (
     <DemoAuthContext.Provider
       value={{
@@ -65,7 +74,9 @@ export function DemoAuthProvider({ children }: { children: ReactNode }) {
         isAuthenticated: !!user && !!token,
       }}
     >
-      {children}
+      <AuthContext.Provider value={authContextValue}>
+        {children}
+      </AuthContext.Provider>
     </DemoAuthContext.Provider>
   )
 }
