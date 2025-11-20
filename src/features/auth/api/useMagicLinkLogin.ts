@@ -5,14 +5,27 @@ interface MagicLinkRequest {
   email: string
   subject: string
   URL: string
-  type: string
+  type: 'email' | 'otp'
+}
+
+interface OTPResponse {
+  status: boolean
+  code: number
+  message: string
+  data: {
+    encryptedData: string
+    message: string
+    expiresIn: string
+  }
 }
 
 interface UseMagicLinkLoginReturn {
   sendMagicLink: (email: string) => Promise<void>
+  sendOTP: (email: string) => Promise<void>
   isLoading: boolean
   error: string | null
   isSuccess: boolean
+  encryptedData: string | null
   reset: () => void
 }
 
@@ -24,8 +37,9 @@ export function useMagicLinkLogin(): UseMagicLinkLoginReturn {
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isSuccess, setIsSuccess] = useState(false)
+  const [encryptedData, setEncryptedData] = useState<string | null>(null)
 
-  const sendMagicLink = async (email: string) => {
+  const sendAuthRequest = async (email: string, type: 'email' | 'otp') => {
     try {
       setIsLoading(true)
       setError(null)
@@ -43,17 +57,22 @@ export function useMagicLinkLogin(): UseMagicLinkLoginReturn {
         email,
         subject,
         URL: redirectUrl,
-        type: 'email'
+        type,
       }
 
       const url = utmSource ? `${apiUrl}?utmSource=${utmSource}` : apiUrl
 
-      await axios.post(url, payload, {
+      const response = await axios.post<OTPResponse>(url, payload, {
         headers: {
           'Accept': 'application/json, text/plain, */*',
           'Content-Type': 'application/json',
         },
       })
+
+      // If OTP type, store encrypted data
+      if (type === 'otp' && response.data.data?.encryptedData) {
+        setEncryptedData(response.data.data.encryptedData)
+      }
 
       setIsSuccess(true)
     } catch (err) {
@@ -68,17 +87,28 @@ export function useMagicLinkLogin(): UseMagicLinkLoginReturn {
     }
   }
 
+  const sendMagicLink = async (email: string) => {
+    await sendAuthRequest(email, 'email')
+  }
+
+  const sendOTP = async (email: string) => {
+    await sendAuthRequest(email, 'otp')
+  }
+
   const reset = () => {
     setIsSuccess(false)
     setError(null)
     setIsLoading(false)
+    setEncryptedData(null)
   }
 
   return {
     sendMagicLink,
+    sendOTP,
     isLoading,
     error,
     isSuccess,
+    encryptedData,
     reset,
   }
 }

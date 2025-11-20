@@ -1,29 +1,42 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useSearchParams } from 'react-router-dom'
 import { CheckCircle2, Loader2, XCircle } from 'lucide-react'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, Button, Input, Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui'
+import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp'
 import { magicLinkSchema, type MagicLinkFormData } from '../schemas'
-import { useMagicLinkLogin, useMagicLinkVerify } from '../api'
+import { useMagicLinkLogin, useMagicLinkVerify, useOTPVerify } from '../api'
+
+type AuthMode = 'email' | 'otp'
 
 /**
- * Magic link login page - passwordless authentication
- * Users enter email and receive a secure login link
+ * Magic link and OTP login page - passwordless authentication
+ * Users can enter email and receive either a magic link or OTP
  * Also handles magic link verification when redirected with 'link' query param
  */
 export default function PerseLoginPage() {
   const [searchParams] = useSearchParams()
   const encodedLink = searchParams.get('link')
   const hasVerified = useRef(false)
+  const [authMode, setAuthMode] = useState<AuthMode>('email')
+  const [showOTPInput, setShowOTPInput] = useState(false)
+  const [otpValue, setOtpValue] = useState('')
   
-  const { sendMagicLink, isLoading, error, isSuccess, reset } = useMagicLinkLogin()
+  const { sendMagicLink, sendOTP, isLoading, error, isSuccess, encryptedData, reset } = useMagicLinkLogin()
   const { 
     verifyMagicLink, 
     isLoading: isVerifying, 
     error: verifyError, 
     isSuccess: verifySuccess 
   } = useMagicLinkVerify()
+  const {
+    verifyOTP,
+    isLoading: isVerifyingOTP,
+    error: otpError,
+    isSuccess: otpSuccess,
+    magicLink: otpMagicLink,
+  } = useOTPVerify()
   
   // Automatically verify magic link if present in URL
   useEffect(() => {
@@ -41,18 +54,39 @@ export default function PerseLoginPage() {
   })
 
   const onSubmit = async (data: MagicLinkFormData) => {
-    await sendMagicLink(data.email)
+    if (authMode === 'email') {
+      await sendMagicLink(data.email)
+    } else {
+      await sendOTP(data.email)
+      setShowOTPInput(true)
+    }
+  }
+
+  const handleOTPSubmit = async () => {
+    if (otpValue.length === 6 && encryptedData) {
+      await verifyOTP(encryptedData, otpValue)
+    }
   }
 
   const handleTryAgain = () => {
     reset()
     form.reset()
+    setShowOTPInput(false)
+    setOtpValue('')
+    setAuthMode('email')
   }
+
+  // Handle successful OTP verification - open magic link
+  useEffect(() => {
+    if (otpSuccess && otpMagicLink) {
+      window.location.href = otpMagicLink
+    }
+  }, [otpSuccess, otpMagicLink])
 
   // Show verifying state when magic link is being processed
   if (isVerifying) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4 bg-gray-50">
+      <div className="h-full flex items-center justify-center px-4 py-16 bg-gray-50">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-100">
@@ -71,7 +105,7 @@ export default function PerseLoginPage() {
   // Show success state after magic link verification
   if (verifySuccess) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4 bg-gray-50">
+      <div className="h-full flex items-center justify-center px-4 py-16 bg-gray-50">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-100">
@@ -90,7 +124,7 @@ export default function PerseLoginPage() {
   // Show error state if magic link verification failed
   if (verifyError) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4 bg-gray-50">
+      <div className="h-full flex items-center justify-center px-4 py-16 bg-gray-50">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
@@ -111,9 +145,65 @@ export default function PerseLoginPage() {
     )
   }
 
-  if (isSuccess) {
+  // Show OTP input screen after OTP is sent
+  if (isSuccess && showOTPInput && encryptedData) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4 bg-gray-50">
+      <div className="h-full flex items-center justify-center px-4 py-16 bg-gray-50">
+        <Card className="w-full max-w-md">
+          <CardHeader className="text-center">
+            <CardTitle>Enter verification code</CardTitle>
+            <CardDescription>
+              We've sent a 6-digit code to <strong>{form.getValues('email')}</strong>
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex justify-center">
+              <InputOTP
+                maxLength={6}
+                value={otpValue}
+                onChange={setOtpValue}
+                disabled={isVerifyingOTP}
+              >
+                <InputOTPGroup>
+                  <InputOTPSlot index={0} />
+                  <InputOTPSlot index={1} />
+                  <InputOTPSlot index={2} />
+                  <InputOTPSlot index={3} />
+                  <InputOTPSlot index={4} />
+                  <InputOTPSlot index={5} />
+                </InputOTPGroup>
+              </InputOTP>
+            </div>
+            {otpError && (
+              <div className="rounded-md bg-red-50 p-3 text-sm text-red-800 text-center">
+                {otpError}
+              </div>
+            )}
+            <p className="text-xs text-center text-muted-foreground">
+              Code valid for 5 minutes
+            </p>
+          </CardContent>
+          <CardFooter className="flex flex-col gap-2">
+            <Button 
+              className="w-full" 
+              onClick={handleOTPSubmit}
+              disabled={otpValue.length !== 6 || isVerifyingOTP}
+            >
+              {isVerifyingOTP ? 'Verifying...' : 'Verify Code'}
+            </Button>
+            <Button variant="ghost" className="w-full" onClick={handleTryAgain}>
+              Try another email
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+    )
+  }
+
+  // Show email sent confirmation for magic link
+  if (isSuccess && authMode === 'email') {
+    return (
+      <div className="h-full flex items-center justify-center px-4 py-16 bg-gray-50">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-100">
@@ -139,11 +229,13 @@ export default function PerseLoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-gray-50">
+    <div className="h-full flex items-center justify-center px-4 py-16 bg-gray-50">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle>Sign in with Magic Link</CardTitle>
-          <CardDescription>Enter your email and we'll send you a secure login link</CardDescription>
+          <CardTitle>Sign in</CardTitle>
+          <CardDescription>
+            Enter your email to receive a {authMode === 'email' ? 'magic link' : 'verification code'}
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -171,9 +263,24 @@ export default function PerseLoginPage() {
                   {error}
                 </div>
               )}
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? 'Sending...' : 'Send Magic Link'}
-              </Button>
+              <div className="grid grid-cols-2 gap-3">
+                <Button 
+                  type="submit" 
+                  variant={authMode === 'email' ? 'default' : 'outline'}
+                  disabled={isLoading}
+                  onClick={() => setAuthMode('email')}
+                >
+                  {isLoading && authMode === 'email' ? 'Sending...' : 'Send Link'}
+                </Button>
+                <Button 
+                  type="submit"
+                  variant={authMode === 'otp' ? 'default' : 'outline'}
+                  disabled={isLoading}
+                  onClick={() => setAuthMode('otp')}
+                >
+                  {isLoading && authMode === 'otp' ? 'Sending...' : 'Send OTP'}
+                </Button>
+              </div>
             </form>
           </Form>
         </CardContent>
