@@ -1,4 +1,3 @@
-import * as React from "react";
 import { ScrollArea as ScrollAreaPrimitive } from "@base-ui-components/react/scroll-area";
 
 import { cn } from "@/lib/utils";

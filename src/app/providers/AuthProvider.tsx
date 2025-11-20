@@ -2,7 +2,7 @@ import { createContext, useContext, ReactNode, useState, useEffect } from 'react
 import { getCurrentUser, getAuthSession, signOutUser } from '@/lib/cognito'
 
 interface User {
-  username: string
+  name: string
   email?: string
   userId: string
 }
@@ -29,7 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const email = session?.tokens?.idToken?.payload?.email as string | undefined
         
         setUser({
-          username: cognitoUser.username,
+          name: cognitoUser.username,
           email: email,
           userId: cognitoUser.userId,
         })

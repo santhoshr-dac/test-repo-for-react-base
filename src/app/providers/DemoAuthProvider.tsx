@@ -22,7 +22,7 @@ export function DemoAuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useLocalStorage<string | null>('demo_auth_token', null)
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const login = async (email: string, password: string) => {
+  const login = async (email: string) => {
     // Mock authentication - JSONPlaceholder doesn't have auth
     // In production, this would call your auth API
     const mockUser = {
@@ -37,7 +37,7 @@ export function DemoAuthProvider({ children }: { children: ReactNode }) {
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const register = async (name: string, email: string, password: string) => {
+  const register = async (name: string, email: string) => {
     // Mock registration
     const mockUser = {
       id: Math.floor(Math.random() * 1000),

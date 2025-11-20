@@ -2,13 +2,13 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate, Link } from 'react-router-dom'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, Button, Input, Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui'
-import { useAuth } from '@/app/providers'
+import {  useDemoAuth } from '@/app/providers'
 import { registerSchema, type RegisterFormData } from '../schemas'
 
 // Registration page with form validation
 export default function RegisterPage() {
   const navigate = useNavigate()
-  const { register: registerUser } = useAuth()
+  const { register: registerUser } = useDemoAuth()
   
   const form = useForm<RegisterFormData>({
     resolver: zodResolver(registerSchema),

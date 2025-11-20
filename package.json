@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "template-init": "git remote add template https://github.com/labradorcouk/react-base-app.git && git fetch template && npm run template-update",
+    "template-update" : "git merge template/react-base-app --allow-unrelated-histories"
   },
   "dependencies": {
     "@base-ui-components/react": "^1.0.0-beta.4",
