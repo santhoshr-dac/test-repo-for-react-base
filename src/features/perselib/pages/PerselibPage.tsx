@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import RequestConsent, { ConsentResult } from '../ConsentWalletSDK';
+import { RequestConsent, ConsentResult, EnergyRatingChart } from '../components';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -113,6 +113,43 @@ const PerselibPage: React.FC = () => {
             buttonText="Request consent via email"
             className="w-full sm:w-auto bg-secondary text-secondary-foreground hover:bg-secondary/80"
           />
+        </div>
+      </div>
+
+      <div className="p-6 border rounded-lg shadow-sm bg-card">
+        <h2 className="text-xl font-semibold mb-4">Energy Rating Chart</h2>
+        <p className="mb-4 text-sm text-muted-foreground">
+          Visualisation of energy efficiency ratings for both Domestic and Non-Domestic properties.
+        </p>
+
+        <div className="flex flex-col gap-12 items-center">
+          <div className="space-y-2 w-full max-w-3xl">
+            <h3 className="text-sm font-medium">Domestic Property</h3>
+            <div className="p-4 bg-white rounded-md border">
+              <EnergyRatingChart 
+                current={45} 
+                potential={78} 
+                type="domestic" 
+              />
+            </div>
+            <div className="text-xs text-muted-foreground text-center">
+              Current Rating: 45 | Potential Rating: 78
+            </div>
+          </div>
+
+          <div className="space-y-2 w-full max-w-3xl">
+            <h3 className="text-sm font-medium">Non-Domestic Property</h3>
+            <div className="p-4 bg-white rounded-md border">
+              <EnergyRatingChart 
+                current={85} 
+                potential={30} 
+                type="non-domestic" 
+              />
+            </div>
+            <div className="text-xs text-muted-foreground text-center">
+              Current Rating: 85 | Potential Rating: 30
+            </div>
+          </div>
         </div>
       </div>
     </div>
