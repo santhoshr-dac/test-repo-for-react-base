@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui'
-import { useAuth } from '@/app/providers'
+import { useAuth } from '@/shared/hooks'
 import { Menu } from 'lucide-react'
 import { useSidebar } from '@/components/ui/sidebar'
 

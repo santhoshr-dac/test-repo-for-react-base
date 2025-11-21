@@ -1,6 +1,6 @@
-import { useContext, ReactNode, useState, useEffect } from 'react'
+import { ReactNode, useState, useEffect } from 'react'
 import { getCurrentUser, getAuthSession, signOutUser } from '@/lib/cognito'
-import { AuthContext, User } from './auth-context'
+import { AuthContext, User } from '@/shared/providers/auth-context'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
@@ -63,10 +63,3 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 }
 
-export function useAuth() {
-  const context = useContext(AuthContext)
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider')
-  }
-  return context
-}

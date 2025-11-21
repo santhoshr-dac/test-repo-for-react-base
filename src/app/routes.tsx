@@ -1,12 +1,12 @@
 import { lazy } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
-import { MainLayout, ProtectedRoute } from './layout'
-import { useAuth } from './providers'
+import { MainLayout, ProtectedRoute } from '@/shared/layout'
+import { useAuth } from '@/shared/hooks'
 
 // Lazy load pages for code splitting
-const HomePage = lazy(() => import('@/features/home/pages/HomePage'))
-const PerseLoginPage = lazy(() => import('@/features/auth/pages/PerseLoginPage'))
-const DashboardPage = lazy(() => import('@/features/home/pages/DashboardPage'))
+const HomePage = lazy(() => import('@/app/features/home/pages/HomePage'))
+const PerseLoginPage = lazy(() => import('@/shared/features/auth/pages/PerseLoginPage'))
+const DashboardPage = lazy(() => import('@/app/features/home/pages/DashboardPage'))
 
 // Demo Home route component that redirects based on auth
 function DefaultPage() {
