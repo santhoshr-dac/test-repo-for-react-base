@@ -1,6 +1,8 @@
 {
-  "name": "react-base-app-development",
-  "description": "Development guidelines for building on top of the React Base App template. This template provides a clean foundation with optional demo features.",
+  "name": "react-base-app-template",
+  "version": "2.0",
+  "description": "Development guidelines for building on repositories created from the React Base App GitHub template. This template provides a clean main app with authentication plus a complete demo app for reference patterns.",
+  
   "stack": {
     "framework": "React 18+",
     "tooling": "Vite",
@@ -10,106 +12,243 @@
     "uiState": "Zustand",
     "forms": "React Hook Form",
     "validation": "Zod",
-    "http": "Axios",
+    "http": "Axios (dual clients: main + demo)",
     "uiLibrary": "shadcn/ui (Tailwind + Radix primitives)",
-    "styling": "Tailwind CSS",
-    "primaryColor": "#006973"
+    "styling": "Tailwind CSS"
   },
-  "template_structure": {
+
+  "architecture": {
+    "description": "Dual-app architecture with clear separation of concerns",
+    "apps": {
+      "main_app": {
+        "location": "src/app/",
+        "purpose": "Clean production application - your development target",
+        "state": "Minimal setup with authentication, ready for feature development",
+        "providers": "AuthProvider (production auth logic)"
+      },
+      "demo_app": {
+        "location": "src/demo-app/", 
+        "purpose": "Reference implementation with complete feature examples",
+        "state": "Full-featured demo with dashboard, todos, maps, wizard, landing",
+        "providers": "DemoAuthProvider (simplified demo auth)",
+        "usage": "Reference ONLY - do not modify, use as implementation guide"
+      },
+      "shared": {
+        "location": "src/shared/",
+        "purpose": "Reusable components, features, utilities, and infrastructure",
+        "contents": "Layout components, auth feature, maps feature, UI utilities"
+      }
+    }
+  },
+
+  "current_structure": {
     "root": "src/",
-    "existing_folders": [
-      "app/ (App.tsx, routes.tsx, demo-routes.tsx, providers/, layout/)",
-      "features/auth/ (authentication feature - ready to use)",
-      "features/home/ (base template home page)",
-      "features/demo/ (demo features: demo-dashboard, demo-landing, demo-maps, demo-todos, demo-wizard)",
-      "shared/ (reusable components, hooks, lib, store, constants)",
-      "components/ui/ (shadcn/ui components: Button, Input, Card, Dialog, Table, Form, etc.)",
-      "styles/ (global.css with Tailwind configuration)"
-    ]
+    "folders": {
+      "app/": {
+        "description": "Main application - YOUR DEVELOPMENT TARGET",
+        "contents": [
+          "App.tsx (main app entry point)",
+          "routes.tsx (main app routing)",
+          "features/home/ (home page and dashboard)",
+          "providers/AuthProvider.tsx (production auth logic)",
+          "layout/MainLayout.tsx, ProtectedRoute.tsx"
+        ]
+      },
+      "demo-app/": {
+        "description": "Demo application - REFERENCE ONLY",
+        "contents": [
+          "App.tsx (demo app entry point)",
+          "routes.tsx (demo app routing)",
+          "features/dashboard/ (stats, charts example)",
+          "features/landing/ (marketing page example)",
+          "features/maps-showcase/ (mapbox integration example)",
+          "features/perselib-showcase/ (component library showcase)",
+          "features/todos/ (full CRUD example)",
+          "features/wizard/ (multi-step forms example)",
+          "providers/AuthProvider.tsx (demo auth logic)"
+        ]
+      },
+      "shared/": {
+        "description": "Shared infrastructure - USE FREELY",
+        "contents": [
+          "features/auth/ (authentication system)",
+          "features/maps/ (mapbox functionality)",
+          "components/ (reusable UI components)",
+          "layout/ (MainLayout, ProtectedRoute)",
+          "lib/ (API clients, utilities)",
+          "hooks/ (custom React hooks)",
+          "store/ (Zustand UI state)"
+        ]
+      },
+      "components/ui/": {
+        "description": "shadcn/ui component library",
+        "contents": "Button, Input, Card, Dialog, Table, Form, etc."
+      }
+    }
   },
-  "demo_mode": {
-    "description": "The template includes a demo mode toggle via VITE_DEMO_MODE environment variable",
-    "default": "false (clean base template)",
-    "when_true": "Shows full demo app with dashboard, todos, maps, wizard features",
-    "when_false": "Shows only home page with instructions to enable demo mode",
-    "toggle_location": ".env file - set VITE_DEMO_MODE=true or false"
-  },
-  "feature_development_guidelines": {
+
+  "feature_development_rules": {
+    "primary_rule": "DEVELOP ONLY IN src/app/ - this is your clean production application",
+    "reference_rule": "REFERENCE src/demo-app/ for implementation patterns, but never modify it",
+    "sharing_rule": "USE src/shared/ freely - components, features, utilities are designed for reuse",
+    
     "adding_new_features": [
-      "Create feature folder under src/features/ (e.g., src/features/my-feature/)",
-      "Follow structure: pages/, components/, hooks/, api/, types.ts, schemas.ts, index.ts",
+      "Create feature folder under src/app/features/ (e.g., src/app/features/my-feature/)",
+      "Follow structure: pages/, components/, api/, hooks/, types.ts, schemas.ts, index.ts",
       "Export main page component from index.ts",
-      "Add route to src/app/routes.tsx (for base app) or demo-routes.tsx (for demo features)",
-      "Use lazy loading for page imports: lazy(() => import('@/features/my-feature/pages/MyPage'))"
+      "Add route to src/app/routes.tsx (NOT demo-routes.tsx)",
+      "Use lazy loading: lazy(() => import('@/app/features/my-feature'))"
     ],
-    "using_existing_infrastructure": [
-      "API calls: Use apiClient from @/shared/lib/apiClient (pre-configured Axios instance with API key authentication)",
-      "React Query: Already wired in QueryProvider, use useQuery/useMutation hooks",
-      "Auth: Use useAuth() hook from @/app/providers for authentication state",
-      "Zustand: Use uiStore from @/shared/store/uiStore for UI state management",
-      "Forms: Use React Hook Form + Zod validation (see auth/schemas.ts for examples)",
-      "UI Components: Import from @/components/ui (pre-built shadcn components)",
-      "Shared utilities: Use components/hooks from @/shared"
-    ],
-    "protected_routes": [
-      "Wrap routes with <ProtectedRoute> component from @/app/layout",
-      "Example: <ProtectedRoute><MyPage /></ProtectedRoute>",
-      "Automatically redirects unauthenticated users to home page"
-    ]
+
+    "api_development_pattern": {
+      "location": "src/app/features/[feature]/api/",
+      "structure": [
+        "Create [feature]Api.ts file",
+        "Include both API functions AND React Query hooks in same file",
+        "API functions: async functions that return Promise<Data>",
+        "React Query hooks: functions that wrap API calls with useQuery/useMutation",
+        "Export all from index.ts"
+      ],
+      "example": {
+        "file": "src/app/features/my-feature/api/myFeatureApi.ts",
+        "pattern": "// API Functions\nexport async function getItems(): Promise<Item[]> { ... }\nexport async function createItem(data: CreateItemDto): Promise<Item> { ... }\n\n// React Query Hooks\nexport function useItems() {\n  return useQuery({ queryKey: ['items'], queryFn: getItems })\n}\nexport function useCreateItem() {\n  return useMutation({ mutationFn: createItem })\n}"
+      }
+    }
   },
-  "demo_features_reference": {
-    "description": "Demo features serve as implementation examples. You can reference but avoid modifying them.",
-    "examples": [
-      "demo-dashboard: Stats cards, charts with React Query",
-      "demo-todos: Full CRUD with TanStack Table, drag-drop, filtering, pagination",
-      "demo-maps: Mapbox integration, GIS API usage, sidebar patterns",
-      "demo-wizard: Multi-step forms with stepper component",
-      "demo-landing: Marketing page layout"
-    ],
-    "note": "All demo components/hooks are prefixed with 'Demo' to avoid naming conflicts"
+
+  "infrastructure_usage": {
+    "api_clients": {
+      "main": "import apiClient from '@/shared/lib/apiClient' (for production APIs)",
+      "demo": "import demoApiClient from '@/shared/lib/demoApiClient' (reference only)"
+    },
+    "authentication": {
+      "hook": "import { useAuth } from '@/shared/hooks' (works with both apps)",
+      "provider": "AuthProvider in src/app/providers/ (production auth logic)"
+    },
+    "react_query": "Already configured in QueryProvider - use useQuery/useMutation",
+    "ui_state": "import { uiStore } from '@/shared/store/uiStore' (Zustand)",
+    "forms": "React Hook Form + Zod validation (see shared/features/auth/schemas.ts)",
+    "ui_components": "import from @/components/ui (shadcn/ui components)",
+    "shared_components": "import from @/shared/components (PerseNavbar, PersePagination, etc.)",
+    "protected_routes": "import { ProtectedRoute } from '@/shared/layout'"
   },
+
+  "demo_reference_examples": {
+    "description": "Use demo-app features as implementation examples - DO NOT MODIFY",
+    "examples": {
+      "dashboard": "src/demo-app/features/dashboard/ - Stats cards, charts with React Query",
+      "todos": "src/demo-app/features/todos/ - Full CRUD with tables, filtering, pagination", 
+      "maps": "src/demo-app/features/maps-showcase/ - Mapbox integration patterns",
+      "wizard": "src/demo-app/features/wizard/ - Multi-step forms with stepper",
+      "landing": "src/demo-app/features/landing/ - Marketing page layouts"
+    },
+    "api_patterns": {
+      "dashboard_api": "src/demo-app/features/dashboard/api/todosStatsApi.ts",
+      "todos_api": "src/demo-app/features/todos/api/todosApi.ts",
+      "shared_maps_api": "src/shared/features/maps/api/buildingsApi.ts"
+    }
+  },
+
   "naming_conventions": {
-    "components": "PascalCase.tsx",
-    "hooks": "useCamelCase.ts",
-    "files_folders": "kebab-case",
-    "types_schemas": "types.ts, schemas.ts",
-    "feature_exports": "Export main components from feature index.ts for clean imports"
+    "files": {
+      "components": "PascalCase.tsx (HomePage.tsx, UserProfile.tsx)",
+      "hooks": "useCamelCase.ts (useUserData.ts, useAuth.ts)",
+      "api_files": "camelCaseApi.ts (userApi.ts, ordersApi.ts)",
+      "folders": "kebab-case (user-profile, order-history)",
+      "types": "types.ts, schemas.ts"
+    },
+    "exports": {
+      "feature_exports": "Export main components from feature index.ts",
+      "api_exports": "Export all API functions and hooks from api/index.ts",
+      "clean_imports": "import { HomePage } from '@/app/features/home'"
+    }
   },
+
   "development_guidelines": [
-    "Keep components lean and focused on rendering.",
-    "Move business logic to custom hooks colocated with the feature.",
-    "Prefer clarity over cleverness and avoid premature abstraction.",
-    "Co-locate related files (component, hook, schema, API call) per feature.",
-    "Use React Query for server state and Zustand for UI/ephemeral state.",
-    "Use Tailwind for styling - all tokens defined in tailwind.config.ts.",
-    "Validate all form inputs with Zod schemas and use @hookform/resolvers/zod.",
-    "Keep useEffect dependency arrays correct and split effects by concern.",
-    "Reference demo features for implementation patterns but build your own features in src/features/.",
-    "Use shared components (PersePagination, FacetedFilter, ConfirmDialog) from @/shared/components.",
-    "Leverage existing UI components from @/components/ui before creating custom ones."
+    "Work ONLY in src/app/ - this is your production application",
+    "Reference src/demo-app/ for patterns but never modify it",
+    "Use src/shared/ components, features, and utilities freely",
+    "Keep components lean - move business logic to custom hooks",
+    "Co-locate related files per feature (components, hooks, API, types)",
+    "Use established API patterns - functions + React Query hooks in same file",
+    "Follow TypeScript strictly - all props, returns, and state typed",
+    "Use React Query for server state, Zustand for UI state",
+    "Validate forms with Zod schemas and React Hook Form",
+    "Use existing shared components before creating new ones",
+    "Add routes to src/app/routes.tsx with lazy loading"
   ],
-  "getting_started": {
-    "for_base_template": [
-      "1. Set VITE_DEMO_MODE=false in .env",
-      "2. Create new feature folder: src/features/my-feature/",
-      "3. Add pages, components, API hooks following feature structure",
-      "4. Add route to src/app/routes.tsx",
-      "5. Import and use shared utilities, UI components, and hooks"
+
+  "ui_styling_guidelines": {
+    "primary_rule": "Always use shadcn/ui components from @/components/ui first",
+    "component_hierarchy": [
+      "1. Check @/components/ui for existing shadcn/ui components (Button, Input, Card, etc.)",
+      "2. Check @/shared/components for project-specific reusable components",
+      "3. Only create custom components if neither above options meet requirements"
     ],
-    "for_demo_exploration": [
-      "1. Set VITE_DEMO_MODE=true in .env",
-      "2. Explore demo features in src/features/demo/",
-      "3. Reference implementation patterns (React Query, forms, tables, maps)",
-      "4. Build your own features outside the demo/ folder"
+    "modification_rules": [
+      "DO NOT modify existing shadcn/ui components unless absolutely necessary",
+      "If modifications needed, create a wrapper component instead",
+      "Prefer composition over modification for customization"
+    ],
+    "styling_approach": {
+      "css_variables": "Use CSS custom properties defined in src/styles/global.css",
+      "color_system": "Use predefined color variables (primary, secondary, accent, etc.) from global.css",
+      "spacing": "Use Tailwind spacing classes (p-4, m-2, space-x-4, etc.)",
+      "responsive": "Use Tailwind responsive prefixes (sm:, md:, lg:, xl:, 2xl:)",
+      "dark_mode": "Use Tailwind dark: prefix for dark mode support"
+    },
+    "custom_variables": [
+      "Add new CSS variables to :root in src/styles/global.css",
+      "Use semantic naming (--color-brand-primary, --spacing-section, etc.)",
+      "Reference variables in Tailwind config if needed for class generation"
+    ],
+    "examples": {
+      "good_practices": [
+        "import { Button } from '@/components/ui/button'",
+        "className='bg-primary text-primary-foreground'",
+        "style={{ color: 'var(--color-accent)' }}",
+        "<Card className='p-6 space-y-4'>"
+      ],
+      "avoid": [
+        "Creating custom buttons when Button component exists",
+        "Hard-coded colors: className='bg-blue-500'",
+        "Modifying shadcn/ui components directly",
+        "Inline styles without CSS variables"
+      ]
+    }
+  },
+
+  "getting_started_for_new_repositories": {
+    "description": "Instructions for developers working on repositories created from this template",
+    "steps": [
+      "1. Understand you're working in a repository CREATED FROM this template",
+      "2. Your development target is src/app/ (clean production app)",
+      "3. Reference src/demo-app/ for implementation patterns",
+      "4. Use src/shared/ infrastructure freely",
+      "5. Create new features under src/app/features/",
+      "6. Follow established API and component patterns",
+      "7. Add routes to src/app/routes.tsx"
     ]
   },
-  "environment_variables": {
-    "VITE_DEMO_MODE": "Toggle demo features (true/false)",
-    "VITE_API_BASE_URL": "Main API base URL (GIS API)",
-    "VITE_API_KEY": "API authentication key",
-    "VITE_DEMO_API_BASE_URL": "Demo JSONPlaceholder API (used by demo features only)",
-    "VITE_LOGO_URL": "Application logo URL",
-    "VITE_MAPBOX_ACCESS_TOKEN": "Mapbox token for map features (demo)"
-  },
-  "assistant_instructions": "When building new features, follow the established patterns: create feature folder with proper structure, use existing infrastructure (apiClient, React Query, shared components), add routes properly, and maintain TypeScript types. Reference demo features for examples but build new features outside demo/ folder. Keep code clean, typed, and follow the component/logic separation principles."
+
+  "ai_assistant_instructions": {
+    "primary_directive": "Develop features ONLY in src/app/. This is the clean production application.",
+    "reference_directive": "Use src/demo-app/ as implementation examples but NEVER modify it.",
+    "patterns_to_follow": [
+      "API pattern: Create [feature]Api.ts with both API functions and React Query hooks",
+      "Feature structure: pages/, components/, api/, hooks/, types.ts, schemas.ts, index.ts",
+      "Use shared infrastructure: @/shared/components, @/shared/lib, @/shared/hooks",
+      "Route management: Add to src/app/routes.tsx with lazy loading",
+      "Authentication: Use useAuth() from @/shared/hooks",
+      "Forms: React Hook Form + Zod validation",
+      "UI: shadcn/ui components from @/components/ui"
+    ],
+    "code_quality": [
+      "TypeScript strict mode - type everything",
+      "Component/logic separation - business logic in hooks",
+      "Clean imports using path aliases (@/app, @/shared, @/components)",
+      "Follow established naming conventions",
+      "Use existing patterns from demo-app as reference"
+    ]
+  }
 }
