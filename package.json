@@ -4,12 +4,12 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "todo::postinstall": "SKIP_TEMPLATE_INIT=${SKIP_TEMPLATE_INIT:-} ./scripts/init-from-template-auto.sh || true",
     "dev": "vite",
     "build": "tsc && vite build",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
-    "template-init": "git remote add template https://github.com/labradorcouk/react-base-app.git && git fetch template && npm run template-update",
-    "template-update" : "git merge template/react-base-app --allow-unrelated-histories"
+    "template-sync": "./scripts/template-sync-update.sh"
   },
   "dependencies": {
     "@base-ui-components/react": "^1.0.0-beta.4",

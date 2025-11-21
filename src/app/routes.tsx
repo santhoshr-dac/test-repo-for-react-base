@@ -43,5 +43,3 @@ export const router = createBrowserRouter([
     ],
   },
 ])
-
-// http://localhost:5173/auth?link=ZXlKaGJHY2lPaUpJVXpJMU5pSXNJblI1Y0NJNklrcFhWQ0o5LmV5SmxiV0ZwYkNJNkluTmhiblJvYjNOb0xuSkFaR2xuYVhSaGJHRndhUzVoYVNJc0ltRjFkR2hEYUdGc2JHVnVaMlVpT2lJNVlqZzNPV05pWmkwME9EVmhMVFEyTldZdFlUTXpNaTFsTnpSa01qVXdZVFUwWlRRaUxDSnBZWFFpT2pFM05qTTFOekl5TURoOS4zMEw0TF83aHkzN1VTZ3VwNXh4NkwwdmVZTGdDOXFmaXVVTGdzS2QzV1BZ
