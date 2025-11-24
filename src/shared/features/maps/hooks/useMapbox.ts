@@ -1,13 +1,14 @@
 import mapboxgl from 'mapbox-gl'
 import { useEffect, useRef } from 'react'
+import { MapboxStyle, DEFAULT_MAPBOX_STYLE } from '../constants/mapboxStyles'
 
 interface UseMapboxOptions {
   center: [number, number]
   zoom: number
-  style?: string
+  style?: MapboxStyle
 }
 
-export function useMapbox({ center, zoom, style = 'mapbox://styles/mapbox/streets-v12' }: UseMapboxOptions) {
+export function useMapbox({ center, zoom, style = DEFAULT_MAPBOX_STYLE }: UseMapboxOptions) {
   const mapContainer = useRef<HTMLDivElement>(null)
   const map = useRef<mapboxgl.Map | null>(null)
 
@@ -30,7 +31,7 @@ export function useMapbox({ center, zoom, style = 'mapbox://styles/mapbox/street
       map.current?.remove()
       map.current = null
     }
-  }, []) // Empty dependency array - only initialize once
+  }, [center, zoom, style]) // Re-initialize if center, zoom, or style changes
 
   return { mapContainer, map }
 }
