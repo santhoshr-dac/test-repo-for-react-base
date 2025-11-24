@@ -1,21 +1,32 @@
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Search } from 'lucide-react'
-import { useState } from 'react'
+import { Search, X } from 'lucide-react'
+import { useState, useEffect } from 'react'
 
 interface PostcodeLookupProps {
   onSearch: (postcode: string) => void
+  onClear?: () => void
+  value?: string
   isLoading?: boolean
 }
 
-export function PostcodeLookup({ onSearch, isLoading }: PostcodeLookupProps) {
-  const [postcode, setPostcode] = useState('')
+export function PostcodeLookup({ onSearch, onClear, value, isLoading }: PostcodeLookupProps) {
+  const [postcode, setPostcode] = useState(value || '')
 
   const handleSearch = () => {
     if (postcode.trim()) {
       onSearch(postcode.trim())
     }
   }
+
+  const handleClear = () => {
+    setPostcode('')
+    onClear?.()
+  }
+
+  useEffect(() => {
+    setPostcode(value || '')
+  }, [value])
 
   return (
     <div className="space-y-3">
@@ -37,6 +48,11 @@ export function PostcodeLookup({ onSearch, isLoading }: PostcodeLookupProps) {
           <Button onClick={handleSearch} size="icon" disabled={isLoading || !postcode.trim()}>
             <Search className="h-4 w-4" />
           </Button>
+          {postcode && onClear && (
+            <Button onClick={handleClear} size="icon" variant="outline" disabled={isLoading}>
+              <X className="h-4 w-4" />
+            </Button>
+          )}
         </div>
       </div>
     </div>

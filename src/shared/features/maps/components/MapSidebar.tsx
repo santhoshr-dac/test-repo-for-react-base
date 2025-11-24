@@ -8,18 +8,18 @@ import { ChevronLeft, ChevronRight, MapPin } from 'lucide-react'
 import { createContext, useContext, useState } from 'react'
 import { cn } from '@/lib/utils'
 
-// Create isolated context for demo map sidebar
-type DemoMapSidebarContextProps = {
+// Create isolated context for map sidebar
+type MapSidebarContextProps = {
   open: boolean
   setOpen: (open: boolean) => void
 }
 
-const DemoMapSidebarContext = createContext<DemoMapSidebarContextProps | null>(null)
+const MapSidebarContext = createContext<MapSidebarContextProps | null>(null)
 
 function useMapSidebar() {
-  const context = useContext(DemoMapSidebarContext)
+  const context = useContext(MapSidebarContext)
   if (!context) {
-    throw new Error('useMapSidebar must be used within DemoMapSidebarProvider')
+    throw new Error('useMapSidebar must be used within MapSidebarProvider')
   }
   return context
 }
@@ -28,9 +28,9 @@ export function MapSidebarProvider({ children }: { children: React.ReactNode }) 
   const [open, setOpen] = useState(true)
 
   return (
-    <DemoMapSidebarContext.Provider value={{ open, setOpen }}>
+    <MapSidebarContext.Provider value={{ open, setOpen }}>
       {children}
-    </DemoMapSidebarContext.Provider>
+    </MapSidebarContext.Provider>
   )
 }
 
@@ -41,7 +41,7 @@ export function MapSidebar({ children }: { children: React.ReactNode }) {
     <>
       <div
         className={cn(
-          'absolute top-0 left-0 h-full bg-sidebar text-sidebar-foreground rounded-r-lg shadow-2xl transition-all duration-300 ease-in-out z-10',
+          'absolute top-0 left-0 h-full bg-sidebar text-sidebar-foreground rounded-r-lg shadow-2xl transition-all duration-500 ease-in-out z-10',
           open ? 'w-80' : 'w-0 overflow-hidden'
         )}
       >

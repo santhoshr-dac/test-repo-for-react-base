@@ -20,7 +20,7 @@ function HomePage() {
 }
 
 // Router configuration
-export const demoRouter = createBrowserRouter([
+export const router = createBrowserRouter([
   {
     path: '/',
     element: <MainLayout />,

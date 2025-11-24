@@ -1,2 +1,2 @@
 // Export all API functions
-export * from './buildingsApi'
+// buildingsApi has been moved to @/shared/api
