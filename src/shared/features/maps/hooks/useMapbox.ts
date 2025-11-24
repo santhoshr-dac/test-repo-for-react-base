@@ -31,7 +31,7 @@ export function useMapbox({ center, zoom, style = DEFAULT_MAPBOX_STYLE }: UseMap
       map.current?.remove()
       map.current = null
     }
-  }, [center, zoom, style]) // Re-initialize if center, zoom, or style changes
+  }, []) // Initialize only once
 
   return { mapContainer, map }
 }
