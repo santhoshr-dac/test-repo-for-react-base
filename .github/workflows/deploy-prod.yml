@@ -1,0 +1,52 @@
+name: Manual Deploy to Production
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write   # Needed for AWS OIDC
+  contents: read    # Needed to check out the repo
+
+jobs:
+  deploy:
+    name: Build and Deploy to Production
+    runs-on: ubuntu-latest
+
+    env:
+      S3_BUCKET: "s3://YOUR_PROD_BUCKET_NAME"
+      CLOUDFRONT_DISTRIBUTION_ID: "YOUR_PROD_DISTRIBUTION_ID"
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build application
+        run: npm run build
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Deploy to S3 and Invalidate CloudFront
+        run: |
+          echo "🚀 Deploying to S3 (Production)..."
+          cd dist
+          aws s3 sync ./ "$S3_BUCKET" --delete
+
+          echo "🔄 Invalidating CloudFront Cache..."
+          aws cloudfront create-invalidation \
+            --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" \
+            --paths "/*"
+
+          echo "✅ Deployment complete!"
