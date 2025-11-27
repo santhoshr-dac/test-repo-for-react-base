@@ -1,0 +1,24 @@
+import { Suspense } from 'react'
+import { RouterProvider } from 'react-router-dom'
+import { AuthProvider } from './providers/AuthProvider'
+import { QueryProvider } from '@/shared/providers'
+import { router } from './routes'
+import { ConfirmDialogProvider } from '@/shared/components'
+import { Toaster } from '@/components/ui/sonner'
+
+function App() {
+  return (
+    <QueryProvider>
+      <AuthProvider>
+        <ConfirmDialogProvider>
+          <Suspense fallback={<div className="flex items-center justify-center min-h-screen">Loading...</div>}>
+            <RouterProvider router={router} />
+          </Suspense>
+          <Toaster position="top-center" />
+        </ConfirmDialogProvider>
+      </AuthProvider>
+    </QueryProvider>
+  )
+}
+
+export default App
