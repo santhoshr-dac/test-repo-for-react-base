@@ -1,6 +1,10 @@
 import mapboxgl from 'mapbox-gl'
+import 'mapbox-gl/dist/mapbox-gl.css'
 import { useEffect, useRef } from 'react'
 import { MapboxStyle, DEFAULT_MAPBOX_STYLE } from '../constants/mapboxStyles'
+
+// Initialize Mapbox access token
+mapboxgl.accessToken = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN
 
 interface UseMapboxOptions {
   center: [number, number]
@@ -31,6 +35,7 @@ export function useMapbox({ center, zoom, style = DEFAULT_MAPBOX_STYLE }: UseMap
       map.current?.remove()
       map.current = null
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []) // Initialize only once
 
   return { mapContainer, map }

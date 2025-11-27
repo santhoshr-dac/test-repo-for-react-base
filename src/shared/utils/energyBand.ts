@@ -27,6 +27,23 @@ export const getEnergyBandLabel = (rating: number, type: EpcTypeForBands): strin
 };
 
 /**
+ * Get the color class for a rating value
+ */
+export const getEnergyBandColor = (rating: number, type: EpcTypeForBands): string => {
+  const band = getEnergyBand(rating, type);
+  return band?.color || 'bg-gray-400';
+};
+
+/**
+ * Get the color class for a band label (A, B, C, etc.)
+ */
+export const getEnergyBandColorByLabel = (label: string, type: EpcTypeForBands): string => {
+  const bands = getEnergyBands(type);
+  const band = bands.find((b) => b.label.toUpperCase() === label.toUpperCase());
+  return band?.color || 'bg-gray-400';
+};
+
+/**
  * Clamp a value within min and max bounds
  */
 export const clampRating = (value: number, min: number, max: number): number => {

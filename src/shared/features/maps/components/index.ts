@@ -1,5 +1,11 @@
 // Export all map components
 export * from './MapSidebar'
 export * from './Map'
-export * from './MapboxBuildings'
-export * from './MapContext'
+export * from './MapBuildings'
+export * from './SolarPanelDropper'
+export * from './SolarPanelPreviewWidget'
+export * from './MapSolarPanels'
+export * from './MapContainer'
+export * from './MapToastContainer'
+export * from './BuildingActionSelector'
+export * from './DrawModeControls'

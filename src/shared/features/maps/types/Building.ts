@@ -7,12 +7,14 @@ export interface BuildingProperties {
   Rating: string;
 }
 
+export interface BuildingGeometry {
+  type: 'Polygon';
+  coordinates: number[][][];
+}
+
 export interface BuildingFeature {
   type: 'Feature';
-  geometry: {
-    type: 'Polygon';
-    coordinates: number[][][];
-  };
+  geometry: BuildingGeometry;
   properties: BuildingProperties;
 }
 

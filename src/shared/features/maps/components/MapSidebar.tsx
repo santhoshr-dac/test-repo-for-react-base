@@ -5,34 +5,8 @@ import {
   SidebarHeader,
 } from '@/components/ui/sidebar'
 import { ChevronLeft, ChevronRight, MapPin } from 'lucide-react'
-import { createContext, useContext, useState } from 'react'
 import { cn } from '@/lib/utils'
-
-// Create isolated context for map sidebar
-type MapSidebarContextProps = {
-  open: boolean
-  setOpen: (open: boolean) => void
-}
-
-const MapSidebarContext = createContext<MapSidebarContextProps | null>(null)
-
-function useMapSidebar() {
-  const context = useContext(MapSidebarContext)
-  if (!context) {
-    throw new Error('useMapSidebar must be used within MapSidebarProvider')
-  }
-  return context
-}
-
-export function MapSidebarProvider({ children }: { children: React.ReactNode }) {
-  const [open, setOpen] = useState(true)
-
-  return (
-    <MapSidebarContext.Provider value={{ open, setOpen }}>
-      {children}
-    </MapSidebarContext.Provider>
-  )
-}
+import { useMapSidebar } from '../providers/MapProvider'
 
 export function MapSidebar({ children }: { children: React.ReactNode }) {
   const { open, setOpen } = useMapSidebar()

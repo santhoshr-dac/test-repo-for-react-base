@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge'
 import { Separator } from '@/components/ui/separator'
 import type { BuildingFeature } from '@/shared/features/maps/types/Building'
 import { Building2, MapPin, Hash, Ruler, Star, Database, X } from 'lucide-react'
+import { getEnergyBandColorByLabel } from '@/shared/utils/energyBand'
 
 interface BuildingDetailsProps {
   building: BuildingFeature
@@ -12,6 +13,8 @@ interface BuildingDetailsProps {
 
 export function BuildingDetails({ building, onClose }: BuildingDetailsProps) {
   const { properties } = building
+  
+  const ratingColor = properties.Rating ? getEnergyBandColorByLabel(properties.Rating, 'domestic') : null
 
   return (
     <Card className="border-primary/20 gap-1">
@@ -21,12 +24,13 @@ export function BuildingDetails({ building, onClose }: BuildingDetailsProps) {
             <CardTitle className="text-base flex items-center gap-2">
               <Building2 className="h-4 w-4 text-primary" />
               Building Details
+
+              {properties.Rating && ratingColor && (
+                <Badge className={`text-xs text-white ${ratingColor}`}>
+                  {properties.Rating}
+                </Badge>
+              )}
             </CardTitle>
-            {properties.Rating && (
-              <Badge variant="secondary" className="text-xs">
-                Rating: {properties.Rating}
-              </Badge>
-            )}
           </div>
           <Button
             variant="ghost"
@@ -54,7 +58,7 @@ export function BuildingDetails({ building, onClose }: BuildingDetailsProps) {
         </div>
 
         {/* Postcode */}
-        {properties.Postcode && (
+        {/* {properties.Postcode && (
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
               <MapPin className="h-3.5 w-3.5" />
@@ -64,7 +68,7 @@ export function BuildingDetails({ building, onClose }: BuildingDetailsProps) {
               {properties.Postcode}
             </p>
           </div>
-        )}
+        )} */}
 
         <Separator className="my-2" />
 
@@ -91,15 +95,15 @@ export function BuildingDetails({ building, onClose }: BuildingDetailsProps) {
         </div>
 
         {/* Rating */}
-        {properties.Rating && (
+        {properties.Rating && ratingColor && (
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
               <Star className="h-3.5 w-3.5" />
               Rating
             </div>
-            <p className="text-sm font-medium">
+            <Badge className={`text-xs text-white ${ratingColor}`}>
               {properties.Rating}
-            </p>
+            </Badge>
           </div>
         )}
 

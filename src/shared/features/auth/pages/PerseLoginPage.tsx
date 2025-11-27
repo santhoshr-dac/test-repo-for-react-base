@@ -228,28 +228,36 @@ export default function PerseLoginPage() {
     )
   }
 
+  const logoUrl = import.meta.env.VITE_LOGO_URL
+
   return (
     <div className="h-full flex items-center justify-center px-4 py-16 bg-gray-50">
       <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Sign in</CardTitle>
-          <CardDescription>
-            Enter your email to receive a {authMode === 'email' ? 'magic link' : 'verification code'}
+        <CardHeader className="text-center pb-2">
+          {logoUrl && (
+            <div className="flex justify-center">
+              <img src={logoUrl} alt="Logo" className="h-10 w-auto" />
+            </div>
+          )}
+          <CardTitle className="text-2xl">Welcome back</CardTitle>
+          <CardDescription className="text-base">
+            Sign in with your email — no password required
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="pt-4">
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5" noValidate>
               <FormField
                 control={form.control}
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel>Email address</FormLabel>
                     <FormControl>
                       <Input 
                         type="email" 
-                        placeholder="you@example.com" 
+                        placeholder="you@example.com"
+                        className="h-11"
                         {...field}
                         disabled={isLoading}
                       />
@@ -259,35 +267,68 @@ export default function PerseLoginPage() {
                 )}
               />
               {error && (
-                <div className="rounded-md bg-red-50 p-3 text-sm text-red-800">
+                <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive border border-destructive/20">
                   {error}
                 </div>
               )}
-              <div className="grid grid-cols-2 gap-3">
-                <Button 
-                  type="submit" 
-                  variant={authMode === 'email' ? 'default' : 'outline'}
-                  disabled={isLoading}
-                  onClick={() => setAuthMode('email')}
-                >
-                  {isLoading && authMode === 'email' ? 'Sending...' : 'Send Link'}
-                </Button>
-                <Button 
-                  type="submit"
-                  variant={authMode === 'otp' ? 'default' : 'outline'}
-                  disabled={isLoading}
-                  onClick={() => setAuthMode('otp')}
-                >
-                  {isLoading && authMode === 'otp' ? 'Sending...' : 'Send OTP'}
-                </Button>
+              <div className="space-y-3">
+                <p className="text-xs text-muted-foreground text-center">
+                  Choose how you'd like to sign in
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  <Button 
+                    type="submit" 
+                    variant={authMode === 'email' ? 'default' : 'outline'}
+                    className="h-11"
+                    disabled={isLoading}
+                    onClick={() => setAuthMode('email')}
+                  >
+                    {isLoading && authMode === 'email' ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Sending...
+                      </>
+                    ) : (
+                      'Email Link'
+                    )}
+                  </Button>
+                  <Button 
+                    type="submit"
+                    variant={authMode === 'otp' ? 'default' : 'outline'}
+                    className="h-11"
+                    disabled={isLoading}
+                    onClick={() => setAuthMode('otp')}
+                  >
+                    {isLoading && authMode === 'otp' ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Sending...
+                      </>
+                    ) : (
+                      'OTP Code'
+                    )}
+                  </Button>
+                </div>
               </div>
             </form>
           </Form>
         </CardContent>
-        <CardFooter className="flex justify-center">
-          <p className="text-sm text-gray-600">
-            No password needed • Secure & convenient
-          </p>
+        <CardFooter className="flex flex-col gap-3 pt-2">
+          <div className="w-full border-t border-border" />
+          <div className="flex items-center justify-center gap-4 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1">
+              <CheckCircle2 className="h-3 w-3 text-green-500" />
+              Passwordless
+            </span>
+            <span className="flex items-center gap-1">
+              <CheckCircle2 className="h-3 w-3 text-green-500" />
+              Secure
+            </span>
+            <span className="flex items-center gap-1">
+              <CheckCircle2 className="h-3 w-3 text-green-500" />
+              Fast
+            </span>
+          </div>
         </CardFooter>
       </Card>
     </div>

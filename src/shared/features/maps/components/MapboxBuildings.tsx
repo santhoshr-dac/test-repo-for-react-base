@@ -1,9 +1,10 @@
 import { useEffect } from 'react'
 import mapboxgl from 'mapbox-gl'
-import { useMapContext } from './MapContext'
+import { useMapContext } from '../providers/MapProvider'
 import type { BuildingsGeoJSON, BuildingFeature } from '../types/Building'
+import { waitForStyleAndLoad } from '../utils/solarPanelDropper'
 
-interface MapboxBuildingsProps {
+interface MapBuildingsProps {
   data: BuildingsGeoJSON | null | undefined
   sourceId?: string
   layerId?: string
@@ -16,7 +17,7 @@ interface MapboxBuildingsProps {
   fitBoundsPadding?: number
 }
 
-export function MapboxBuildings({
+export function MapBuildings({
   data,
   sourceId = 'buildings',
   layerId = 'buildings',
@@ -27,7 +28,7 @@ export function MapboxBuildings({
   onBuildingClick,
   fitBounds = true,
   fitBoundsPadding = 50,
-}: MapboxBuildingsProps) {
+}: MapBuildingsProps) {
   const { map } = useMapContext()
 
   useEffect(() => {
@@ -113,11 +114,7 @@ export function MapboxBuildings({
     }
 
     // Check if map is already loaded
-    if (currentMap.isStyleLoaded()) {
-      addBuildings()
-    } else {
-      currentMap.once('load', addBuildings)
-    }
+    waitForStyleAndLoad(currentMap, addBuildings);
 
     // Cleanup on unmount or data change
     return () => {
